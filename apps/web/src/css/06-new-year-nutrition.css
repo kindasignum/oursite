@@ -1,0 +1,9 @@
+/* ───── Новый год и КБЖУ ───── */
+#v-ny,#v-nut{max-width:1000px}
+.ncol{display:flex;flex-direction:column;gap:12px;min-width:0}.nyd{margin:0!important}
+.nyi{margin:8px 0 0;padding-left:22px;line-height:1.7}
+.nyd select,#v-nut select,.pt select{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:3px 6px;color:var(--tx)}
+#nBody{margin-top:16px;display:flex;flex-direction:column;gap:16px}#nBody>.pad,#nBody .two2>.pad{margin:0}
+#v-nut .f label span.hint{display:block;margin:0}
+#v-nut input.pq{width:92px}
+.nyd .row,.nrow{gap:8px}

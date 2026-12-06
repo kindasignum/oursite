@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cf0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Наша кухня — книга рецептов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=__V__">
+</head>
+<body><div id="bgl"><i></i><b></b></div>
+<div class="app">
+<aside class="px" id="side">
+  <div class="logo"><span id="logoImg"></span>Наша кухня<button type="button" class="icb" id="dodBtn" title="Блюдо дня" aria-label="Блюдо дня"><svg viewBox="0 0 24 24" width="22" height="22" style="shape-rendering:geometricPrecision"><g fill="#f4b400" stroke="#d99000" stroke-width=".6" stroke-linejoin="round"><path d="M10 6c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 2c.3 2 1.2 2.9 3 3.2-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/><path d="M20 14.5c.25 1.6 1 2.3 2.4 2.5-1.4.25-2.15 1-2.4 2.4-.25-1.4-1-2.15-2.4-2.4 1.4-.2 2.15-.9 2.4-2.5z"/></g></svg></button><button class="btn sm" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg></button></div>
+  <nav>
+    <button class="btn on" id="navAll"><span data-i="bread" data-s="22"></span>Все рецепты</button>
+    <button class="btn" id="favBtn"><span data-i="apple" data-s="22"></span>Избранное</button>
+    <button class="btn" id="navMenu"><span data-i="salad" data-s="22"></span>Меню</button>
+    <button class="btn" id="navShop"><span data-i="carrot" data-s="22"></span>Продукты и покупки</button>
+    <button class="btn" id="navNut"><span data-i="apple" data-s="22"></span>КБЖУ</button>
+    <button class="btn" id="navNY"><span data-i="cake" data-s="22"></span>Новый год</button>
+  </nav>
+<div class="flt" id="filters">
+  <div class="fact"><button class="btn rs" id="clr">Сбросить фильтры</button></div>
+  <details class="fg" data-k="ing" open><summary>Что есть дома</summary><input class="isearch" id="iq" type="search" name="rcp-iq" autocomplete="off" spellcheck="false" placeholder="Найти продукт"><div class="chips" id="ings"></div><p class="hint">Соль, воду и масло считаем всегда имеющимися.</p></details>
+  <details class="fg" data-k="tag"><summary>Тип блюда</summary><div class="chips" id="tags"></div></details>
+  <details class="fg" data-k="met"><summary>Способ приготовления</summary><div class="chips" id="methods"></div></details>
+  <details class="fg" data-k="tim"><summary>Время готовки</summary><div class="chips" id="times"></div></details>
+  <details class="fg" data-k="src"><summary>Источник</summary><div class="chips" id="srcs"></div></details>
+  </div>
+  <div class="pair px" id="pairBox" style="cursor:pointer"><span id="pairAv"></span><div><span id="pairNm"></span><small>общая книга пары</small></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main data-v="cat">
+  <div class="top">
+    <button class="btn burger" id="burger" aria-label="Меню">☰</button>
+    <label class="search"><span data-i="carrot" data-s="22"></span><input id="q" type="search" name="rcp-q" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Найти рецепт или ингредиент"><div class="rq" id="rq" hidden></div></label><button class="btn b-g" id="addBtn">+ Добавить рецепт</button>
+    
+  </div>
+  <div class="bar">
+    <span id="count"></span><span class="sp"></span><span class="cols" id="cols"><span>В ряд:</span><button class="btn" data-c="2">2</button><button class="btn" data-c="3">3</button></span>
+    <label>Сортировка <select id="sort"><option value="n">По названию</option><option value="t">Сначала быстрые</option><option value="d">Сначала простые</option><option value="r">По оценке</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+<section id="v-recipe" class="page" hidden></section>
+<section id="v-add" class="addm" hidden><div class="addbox px pad f"><div class="row ah"><button type="button" class="btn sm" id="aBack" hidden>← Назад</button><h1 id="aHead">Новый рецепт</h1><span style="flex:1"></span><button type="button" class="btn sm" id="aClose" aria-label="Закрыть">✕</button></div>
+<label>Название<input id="aT"></label><label>Источник (ссылка на оригинал, необязательно)<input id="aSrc" type="url" placeholder="https://" autocomplete="off"><span class="hint">Ссылка появится в рецепте. Автоматический импорт по ссылке пока недоступен.</span></label>
+<div class="fld"><h3>Иконка</h3><div id="aId"></div></div>
+<div class="fld"><h3>Своя картинка</h3><div class="row"><button type="button" class="btn b-g" id="aPicB">Загрузить изображение</button><button type="button" class="btn b-r" id="aPicX" hidden>Убрать</button></div><input type="file" id="aPicF" accept="image/*" hidden><img id="aPicP" class="pp" alt="" hidden></div>
+<div class="fld"><h3>Способ приготовления</h3><div id="aXd"></div></div>
+<label>Время, мин<input id="aM" type="number" min="1" value="30"></label>
+<div class="fld"><h3>Сложность</h3><div id="aDd"></div></div>
+<div style="margin-bottom:12px"><h3>Тип блюда</h3><div class="chips" id="aG"></div></div>
+<div style="margin-bottom:12px"><h3>Ингредиенты</h3><div id="aR"></div><button type="button" class="btn b-g" id="aRadd">+ Ингредиент</button></div>
+<div style="margin-bottom:12px"><h3>Описание и шаги</h3><div class="tb row"><button type="button" class="btn b-a sm" data-t="b" aria-label="Жирный"><b>Ж</b></button><button type="button" class="btn b-a sm" data-t="i" aria-label="Курсив"><i>К</i></button><button type="button" class="btn b-a sm" data-t="u" aria-label="Подчёркнутый"><u>Ч</u></button><button type="button" class="btn b-a sm" id="aUl">• Список</button><button type="button" class="btn b-a sm" id="aOl">1. Список</button><button type="button" class="btn b-a sm" id="aLn">Ссылка</button><button type="button" class="btn b-a sm" id="aVid">Видео</button><button type="button" class="btn b-a sm" id="aStp">Шаг</button><button type="button" class="btn b-a sm" id="aImgB">Картинка</button><input type="file" id="aImgF" accept="image/*" hidden></div><p class="hint" style="margin:6px 0 0">Шаг: [step=порядок,минуты]текст[/step], таймер необязателен.</p><textarea id="aS" rows="8" style="margin-top:8px"></textarea><h3 style="margin-top:10px">Предпросмотр</h3><div id="aP" class="bb px pad"></div></div>
+<button class="btn on big" id="aSave">Сохранить рецепт</button> <span id="aMsg" class="hint"></span></div></section>
+<section id="v-acc" class="page" hidden></section>
+<section id="v-menu" class="page" hidden></section><section id="v-shop" class="page" hidden></section><section id="v-ny" class="page" hidden></section><section id="v-nut" class="page" hidden></section>
+<section id="v-auth" class="page" hidden><div class="authbox px pad f"><div class="logo" style="margin-bottom:16px"><span id="logoImg2"></span>Наша кухня</div>
+<div class="chips" style="margin-bottom:16px"><button class="btn on" id="tLogin">Вход</button><button class="btn" id="tReg">Регистрация</button></div>
+<label id="nameL" hidden>Имя<input id="uN"></label><label>Эл. почта<input id="uE" type="email"></label><label>Пароль<input id="uP" type="password"></label>
+<button class="btn on" id="uGo">Войти</button><p class="hint">Прототип: вход ничего не проверяет.</p></div></section>
+</main>
+</div>
+<div class="modal" id="nm" hidden><div class="px pad f"><h3>Новый продукт</h3><input id="nmI" placeholder="Название, например: сметана"><p id="nmE" class="hint"></p><div class="row"><button type="button" class="btn on" id="nmOk">Добавить</button><button type="button" class="btn" id="nmNo">Отмена</button></div></div></div>
+<div class="modal" id="cm" hidden><div class="px pad f"><h3>Обрезка изображения</h3><canvas id="cc" width="320" height="240" style="width:100%;border-radius:8px;touch-action:none;cursor:grab;background:var(--tile)"></canvas><label style="margin-top:10px">Масштаб<input id="cz" type="range" min="1" max="3" step="0.01" value="1"></label><p class="hint">Перетащите картинку, чтобы выбрать кадр .</p><div class="row"><button type="button" class="btn on" id="cOk">Применить</button><button type="button" class="btn" id="cNo">Отмена</button></div></div></div>
+<div class="modal" id="ck" hidden></div><div id="dock"></div><div class="modal" id="dod" hidden><canvas id="dodC"></canvas><div class="px pad dodc" id="dodB"></div></div><div class="modal" id="us" hidden><div class="px pad f"><h3 style="color:var(--tx);font-size:18px">Использованные продукты</h3><p class="hint">Отметьте, что ушло в блюдо. Из раздела «Дома» вычтется указанное количество.</p><div id="usL"></div><div class="row" style="margin-top:10px"><button type="button" class="btn b-g" id="usOk">Подтвердить</button><button type="button" class="btn" id="usSk">Пропустить</button><button type="button" class="btn" id="usNo">Назад</button></div></div></div><div id="toast" hidden></div><div class="modal" id="mp" hidden><div class="px pad f"><h3 style="color:var(--tx);font-size:18px">Добавить в меню</h3><div class="hint">Приём пищи</div><div class="chips" id="mpM" style="margin:6px 0 12px"></div><div class="fld"><h3>Рецепт</h3><div id="mpD"></div></div><div class="fld"><h3>День</h3><div id="mpCal"></div></div><label>Или своё блюдо<input id="mpX" maxlength="60" autocomplete="off"></label><p id="mpE" class="hint"></p><div class="row"><button type="button" class="btn b-g" id="mpOk">Добавить</button><button type="button" class="btn" id="mpNo">Отмена</button></div></div></div><div id="tip" class="px" hidden></div><div class="modal" id="cf" hidden><div class="px pad"><h3 id="cfT" style="color:var(--tx);font-size:18px"></h3><p id="cfP"></p><div class="row"><button type="button" class="btn b-r" id="cfOk"></button><button type="button" class="btn" id="cfNo">Отмена</button></div></div></div>
+<script src="config.js"></script>
+<script src="app.js?v=__V__"></script>
+</body>
+</html>

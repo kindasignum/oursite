@@ -1,0 +1,6 @@
+{
+  "appId": "com.nashakuhnya.app",
+  "appName": "Наша кухня",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

@@ -1,0 +1,8 @@
+node_modules/
+apps/web/dist/
+apps/mobile/www/
+apps/mobile/android/
+apps/mobile/.env
+apps/api/data/
+.env
+backups/
