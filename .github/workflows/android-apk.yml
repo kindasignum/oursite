@@ -1,0 +1,39 @@
+name: Build Android APK
+# Запуск вручную: вкладка Actions → Build Android APK → Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Проверить адрес сервера
+        env: { API_BASE_URL: "${{ vars.API_BASE_URL }}" }
+        run: |
+          if [ -z "$API_BASE_URL" ]; then echo "::error::Создайте переменную API_BASE_URL (Settings → Secrets and variables → Actions → Variables)"; exit 1; fi
+      - name: Установить Capacitor
+        working-directory: apps/mobile
+        run: npm install
+      - name: Собрать сайт с адресом сервера
+        working-directory: apps/mobile
+        env: { API_BASE_URL: "${{ vars.API_BASE_URL }}" }
+        run: npm run prepare:www
+      - name: Создать Android-проект
+        working-directory: apps/mobile
+        run: npx cap add android && npx cap sync android
+      - name: Иконки (необязательно)
+        working-directory: apps/mobile
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android
+      - name: Собрать APK
+        working-directory: apps/mobile/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitchen-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
