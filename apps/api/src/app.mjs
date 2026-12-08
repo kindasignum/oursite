@@ -4,6 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { openDb } from './db.mjs';
 import { hashPassword, checkPassword, signToken, verifyToken } from './auth.mjs';
+import { CATS, diffEvent, buildMessage, mergeNames } from './push.mjs';
+import { publicProviders, lookup as priceLookup } from './prices.mjs';
 
 const H_KEYS = new Set(['recipes', 'menu', 'pantry', 'shop', 'ny', 'nutdata']);
 const U_KEYS = new Set(['prefs', 'nut']);
@@ -18,7 +20,7 @@ class HttpError extends Error { constructor(status, msg) { super(msg); this.stat
 const bad = (m) => new HttpError(400, m);
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export function createApp({ dataDir, secret, webDir = '', publicUrl = '' }) {
+export function createApp({ dataDir, secret, webDir = '', publicUrl = '', push = null }) {
   const db = openDb(dataDir);
   const mediaDir = path.join(dataDir, 'media');
   fs.mkdirSync(mediaDir, { recursive: true });
@@ -140,8 +142,40 @@ export function createApp({ dataDir, secret, webDir = '', publicUrl = '' }) {
       if (scope === 'h') run('INSERT OR REPLACE INTO hstate(household_id,key,value,version,updated_at,updated_by) VALUES(?,?,?,?,?,?)', id, key, text, v + 1, now(), u.id);
       else run('INSERT OR REPLACE INTO ustate(user_id,key,value,version,updated_at) VALUES(?,?,?,?,?)', id, key, text, v + 1, now());
       db.exec('COMMIT');
+      if (scope === 'h') afterPut(u, key, cur ? JSON.parse(cur.value) : null, body.value);
       return { status: 200, body: { version: v + 1 } };
     } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+  }
+  /* ───── пуш-уведомления партнёру ───── */
+  const pending = new Set();
+  const track = (p) => { pending.add(p); p.finally(() => pending.delete(p)); };
+  function afterPut(u, key, oldValue, newValue) {
+    if (!push || !push.enabled) return;
+    let ev; try { ev = diffEvent(key, oldValue, newValue); } catch { return; }
+    if (ev) track(sendToPartner(u, ev).catch((e) => console.error('push:', e.message)));
+  }
+  async function sendToPartner(u, ev) {
+    for (const m of members(u.household_id)) {
+      if (m.id === u.id) continue;
+      const toks = all('SELECT token,cats FROM push_tokens WHERE user_id=?', m.id).filter((t) => t.cats.split(',').includes(ev.type));
+      if (!toks.length) continue;
+      const t = now(), names = mergeNames(one('SELECT items,at FROM push_recent WHERE user_id=? AND type=?', m.id, ev.type), ev.names, t);
+      run('INSERT OR REPLACE INTO push_recent(user_id,type,items,at) VALUES(?,?,?,?)', m.id, ev.type, JSON.stringify(names), t);
+      const msg = buildMessage(ev.type, names, { name: u.name, gender: u.gender });
+      for (const tk of toks) {
+        const r = await push.send(tk.token, { ...msg, tag: ev.type, data: { type: ev.type, ...(ev.uid ? { uid: ev.uid } : {}) } });
+        if (r.dead) run('DELETE FROM push_tokens WHERE token=?', tk.token);
+      }
+    }
+  }
+  function pushRegister(u, b) {
+    const token = str(b.token, 512);
+    if (token.length < 20 || /\s/.test(token)) throw bad('Некорректный токен устройства');
+    const cats = (Array.isArray(b.cats) ? b.cats : CATS).filter((c) => CATS.includes(c)), t = now();
+    run('INSERT INTO push_tokens(token,user_id,platform,cats,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id, platform=excluded.platform, cats=excluded.cats, updated_at=excluded.updated_at',
+      token, u.id, str(b.platform, 12) || 'android', cats.join(','), t, t);
+    run('DELETE FROM push_tokens WHERE user_id=? AND token NOT IN (SELECT token FROM push_tokens WHERE user_id=? ORDER BY updated_at DESC LIMIT 5)', u.id, u.id);
+    return { ok: true, enabled: !!(push && push.enabled) };
   }
   function saveMedia(u, req, b) {
     const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/.exec(b.dataUrl || '');
@@ -182,6 +216,11 @@ export function createApp({ dataDir, secret, webDir = '', publicUrl = '' }) {
     if (p === '/api/v1/household/join' && m === 'POST') return json(res, 200, join(u, await readJson(req)));
     if (p === '/api/v1/household/leave' && m === 'POST') return json(res, 200, leave(u));
     if (p === '/api/v1/media' && m === 'POST') return json(res, 201, saveMedia(u, req, await readJson(req, 12e6)));
+    if (p === '/api/v1/push/config' && m === 'GET') return json(res, 200, { enabled: !!(push && push.enabled) });
+    if (p === '/api/v1/push/register' && m === 'POST') return json(res, 200, pushRegister(u, await readJson(req)));
+    if (p === '/api/v1/push/unregister' && m === 'POST') { const b = await readJson(req); run('DELETE FROM push_tokens WHERE token=? AND user_id=?', str(b.token, 512), u.id); return json(res, 200, { ok: true }); }
+    if (p === '/api/v1/prices/providers' && m === 'GET') return json(res, 200, { providers: publicProviders() });
+    if (p === '/api/v1/prices/lookup' && m === 'POST') { const r = await priceLookup(await readJson(req, 1e5)); if (r.error) throw bad(r.error); return json(res, 200, r); }
     const mm = /^\/api\/v1\/state\/(h|u)\/([a-z]+)$/.exec(p);
     if (mm && m === 'PUT') { const r = putState(u, mm[1], mm[2], await readJson(req, 6e6)); return json(res, r.status, r.body); }
     throw new HttpError(404, 'Не найдено');
@@ -225,5 +264,5 @@ export function createApp({ dataDir, secret, webDir = '', publicUrl = '' }) {
     }
   }
   const server = http.createServer((req, res) => { handle(req, res); });
-  return { server, db, close: () => new Promise((ok) => { server.close(() => { try { db.close(); } catch {} ok(); }); server.closeAllConnections?.(); }) };
+  return { server, db, push, pushIdle: () => Promise.all([...pending]), close: () => new Promise((ok) => { server.close(() => { try { db.close(); } catch {} ok(); }); server.closeAllConnections?.(); }) };
 }

@@ -5,6 +5,9 @@ services:
     environment:
       JWT_SECRET: ${JWT_SECRET:?Заполните JWT_SECRET в файле .env}
       PUBLIC_URL: https://${DOMAIN:?Заполните DOMAIN в файле .env}
+      # Пуш-уведомления (необязательно): файл ключа лежит в томе данных, см. apps/mobile/PUSH.md
+      FCM_SERVICE_ACCOUNT_FILE: /data/firebase-service-account.json
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     volumes:
       - kitchen-data:/data
   caddy:

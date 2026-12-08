@@ -3,48 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7c5cf0">
+<meta name="theme-color" content="#2F6B47">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Наша кухня — книга рецептов</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css?v=__V__">
 </head>
 <body><div id="bgl"><i></i><b></b></div>
 <div class="app">
 <aside class="px" id="side">
-  <div class="logo"><span id="logoImg"></span>Наша кухня<button type="button" class="icb" id="dodBtn" title="Блюдо дня" aria-label="Блюдо дня"><svg viewBox="0 0 24 24" width="22" height="22" style="shape-rendering:geometricPrecision"><g fill="#f4b400" stroke="#d99000" stroke-width=".6" stroke-linejoin="round"><path d="M10 6c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 2c.3 2 1.2 2.9 3 3.2-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/><path d="M20 14.5c.25 1.6 1 2.3 2.4 2.5-1.4.25-2.15 1-2.4 2.4-.25-1.4-1-2.15-2.4-2.4 1.4-.2 2.15-.9 2.4-2.5z"/></g></svg></button><button class="btn sm" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg></button></div>
-  <nav>
-    <button class="btn on" id="navAll"><span data-i="bread" data-s="22"></span>Все рецепты</button>
-    <button class="btn" id="favBtn"><span data-i="apple" data-s="22"></span>Избранное</button>
-    <button class="btn" id="navMenu"><span data-i="salad" data-s="22"></span>Меню</button>
-    <button class="btn" id="navShop"><span data-i="carrot" data-s="22"></span>Продукты и покупки</button>
-    <button class="btn" id="navNut"><span data-i="apple" data-s="22"></span>КБЖУ</button>
-    <button class="btn" id="navNY"><span data-i="cake" data-s="22"></span>Новый год</button>
+  <div class="logo" title="Наша кухня"><span id="logoImg"></span></div>
+  <nav aria-label="Разделы">
+    <button class="btn on" id="navAll"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5v-16"/></svg>Рецепты</button>
+    <button class="btn" id="navMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Меню</button>
+    <button class="btn" id="navShop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Покупки</button>
+    <button class="btn" id="navNut"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>КБЖУ</button>
+    <button class="btn" id="navNY"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Новый год</button>
   </nav>
-<div class="flt" id="filters">
-  <div class="fact"><button class="btn rs" id="clr">Сбросить фильтры</button></div>
-  <details class="fg" data-k="ing" open><summary>Что есть дома</summary><input class="isearch" id="iq" type="search" name="rcp-iq" autocomplete="off" spellcheck="false" placeholder="Найти продукт"><div class="chips" id="ings"></div><p class="hint">Соль, воду и масло считаем всегда имеющимися.</p></details>
-  <details class="fg" data-k="tag"><summary>Тип блюда</summary><div class="chips" id="tags"></div></details>
-  <details class="fg" data-k="met"><summary>Способ приготовления</summary><div class="chips" id="methods"></div></details>
-  <details class="fg" data-k="tim"><summary>Время готовки</summary><div class="chips" id="times"></div></details>
-  <details class="fg" data-k="src"><summary>Источник</summary><div class="chips" id="srcs"></div></details>
-  </div>
-  <div class="pair px" id="pairBox" style="cursor:pointer"><span id="pairAv"></span><div><span id="pairNm"></span><small>общая книга пары</small></div></div>
+  <div class="pair" id="pairBox" style="cursor:pointer"><span id="pairAv"></span><div><span id="pairNm"></span><small>общая книга пары</small></div></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <main data-v="cat">
   <div class="top">
-    <button class="btn burger" id="burger" aria-label="Меню">☰</button>
-    <label class="search"><span data-i="carrot" data-s="22"></span><input id="q" type="search" name="rcp-q" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Найти рецепт или ингредиент"><div class="rq" id="rq" hidden></div></label><button class="btn b-g" id="addBtn">+ Добавить рецепт</button>
-    
+    <button class="btn burger" id="burger" aria-label="Меню" hidden>☰</button>
+    <h1 id="catT">Рецепты</h1>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" name="rcp-q" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Рецепт или ингредиент" aria-label="Поиск"><div class="rq" id="rq" hidden></div></label>
+    <button class="btn" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Рецепт</button>
+    <button type="button" class="icb" id="dodBtn" title="Блюдо дня" aria-label="Блюдо дня"><svg viewBox="0 0 24 24" width="22" height="22" style="shape-rendering:geometricPrecision"><g fill="#f4b400" stroke="#d99000" stroke-width=".6" stroke-linejoin="round"><path d="M10 6c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 2c.3 2 1.2 2.9 3 3.2-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z"/><path d="M20 14.5c.25 1.6 1 2.3 2.4 2.5-1.4.25-2.15 1-2.4 2.4-.25-1.4-1-2.15-2.4-2.4 1.4-.2 2.15-.9 2.4-2.5z"/></g></svg></button>
+    <button class="btn sm" id="theme" aria-label="Сменить тему" title="Сменить тему"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="cwrap">
+  <div class="cmain">
+  <div class="flt" id="filters">
+    <section class="pan px">
+      <div class="pt1"><h2>Что приготовить сейчас</h2><span class="hint">Отметьте, что есть дома. Соль, воду и масло считаем всегда имеющимися.</span></div>
+      <input class="isearch" id="iq" type="search" name="rcp-iq" autocomplete="off" spellcheck="false" placeholder="Найти продукт" aria-label="Найти продукт">
+      <div class="chips" id="ings"></div>
+      <div class="pst"><p id="pstat"></p><button type="button" class="btn" id="readyBtn">Только готовое</button></div>
+    </section>
+    <div class="frow"><div class="chips" id="tags"></div><div class="chips" id="times"></div><button class="btn" id="favBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>Избранное</button></div>
+    <details class="fg more" data-k="more"><summary>Ещё фильтры</summary><div class="mrow"><div><h3>Способ приготовления</h3><div class="chips" id="methods"></div></div><div><h3>Источник</h3><div class="chips" id="srcs"></div></div></div><button class="btn rs" id="clr">Сбросить фильтры</button></details>
   </div>
   <div class="bar">
     <span id="count"></span><span class="sp"></span><span class="cols" id="cols"><span>В ряд:</span><button class="btn" data-c="2">2</button><button class="btn" data-c="3">3</button></span>
     <label>Сортировка <select id="sort"><option value="n">По названию</option><option value="t">Сначала быстрые</option><option value="d">Сначала простые</option><option value="r">По оценке</option></select></label>
   </div>
   <div class="grid" id="grid"></div>
+  </div>
+  <div class="today" id="today"></div>
+  </div>
 <section id="v-recipe" class="page" hidden></section>
 <section id="v-add" class="addm" hidden><div class="addbox px pad f"><div class="row ah"><button type="button" class="btn sm" id="aBack" hidden>← Назад</button><h1 id="aHead">Новый рецепт</h1><span style="flex:1"></span><button type="button" class="btn sm" id="aClose" aria-label="Закрыть">✕</button></div>
 <label>Название<input id="aT"></label><label>Источник (ссылка на оригинал, необязательно)<input id="aSrc" type="url" placeholder="https://" autocomplete="off"><span class="hint">Ссылка появится в рецепте. Автоматический импорт по ссылке пока недоступен.</span></label>

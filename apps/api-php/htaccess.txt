@@ -4,6 +4,8 @@ RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 # закрыть служебные файлы от скачивания
 RewriteRule ^api/config(\.sample)?\.php$ - [F,L]
+RewriteRule ^api/(prices|push)\.php$ - [F,L]
+RewriteRule ^api/[^/]*firebase[^/]*\.json$ - [F,L]
 RewriteRule ^api/storage(/|$) - [F,L]
 # все запросы /api/v1/... обрабатывает PHP-сервер
 RewriteRule ^api/v1(/.*)?$ api/index.php [QSA,L]

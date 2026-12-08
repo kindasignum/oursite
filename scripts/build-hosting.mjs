@@ -9,7 +9,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'apps/web/dist'), out, { recursive: true });
 const php = path.join(root, 'apps/api-php'), api = path.join(out, 'api');
 fs.mkdirSync(path.join(api, 'storage'), { recursive: true });
-for (const f of ['index.php', 'check.php', 'config.sample.php']) fs.copyFileSync(path.join(php, f), path.join(api, f));
+for (const f of ['index.php', 'check.php', 'config.sample.php', 'prices.php', 'push.php']) fs.copyFileSync(path.join(php, f), path.join(api, f));
 fs.copyFileSync(path.join(php, 'htaccess.txt'), path.join(out, '.htaccess'));
 fs.writeFileSync(path.join(api, 'storage', 'README.txt'), 'Служебная папка: здесь лежат загруженные картинки. Не удаляйте.\n');
 console.log('hosting: готово, содержимое папки dist-hosting загрузите в папку сайта на хостинге');

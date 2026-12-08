@@ -1,17 +1,3 @@
-var P={r:'#d9382c',d:'#9c1f1a',g:'#5fb23a',b:'#8a5a2b',t:'#e3a857',o:'#f08a24',c:'#c4631a',w:'#fbf3e1',p:'#f3a1b8',y:'#f7d84a',l:'#9bd36a',m:'#7a3b1e',u:'#5b8bd0',n:'#2f4f8a'};
-var I={
-apple:['....bg..','...bgg..','.rrrrrr.','rrwrrrrr','rrwrrrrr','rrrrrrdr','.rrrrdd.','..rr.rr.'],
-bread:['........','..bbbb..','.bttttb.','bttttttb','btttttdb','bttttddb','.bbbbbb.','........'],
-carrot:['......gg','.....gg.','....ooo.','...oooc.','..ooooc.','.oooocc.','ooocc...','occ.....'],
-cake:['...y....','...r....','wwwwwwww','pppppppp','wwwwwwww','bbbbbbbb','bbbbbbbb','dddddddd'],
-cookie:['..tttt..','.tbtttt.','ttttbttt','tttttttt','tbttbttt','ttttttbt','.tttttt.','..tttt..'],
-soup:['..w..w..','...w..w.','........','rrrrrrrr','rrrrrrrr','bbbbbbbb','.bbbbbb.','..bbbb..'],
-chicken:['..cccc..','.cccccc.','cccctccc','cccccccc','.ccccc..','..ccw...','...ww...','..w.w...'],
-salad:['........','..l..g..','.lglgglg','lggllgll','wwwwwwww','.wwwwww.','..wwww..','........'],
-steak:['........','.mmmmmm.','mmrrrrmm','mrrwrrrm','mrrrrrrm','mmrrrrmm','.mmmmmm.','........'],
-rice:['...ww...','.wwwwww.','wwwwwwww','uuuuuuuu','uuuuuuuu','.uuuuuu.','..uuuu..','........'],
-fish:['........','...uuu..','.uuuuu.u','uunuuuuu','uuuuuuuu','.wwwwuu.','...uuu.u','........'],
-pasta:['........','..tt.tt.','.tttttt.','ttrtrttt','tttrtttt','wwwwwwww','.wwwwww.','........']};
 var SM={
 apple:'<path d="M12 7c-2-2-7-1-7 5 0 5 3 9 5.5 9 1 0 1-.6 1.5-.6s.5.6 1.5.6C16 21 19 17 19 12c0-6-5-7-7-5z" fill="#e5483f"/><path d="M12 7c0-2 1-4 3-5" stroke="#6b4a2b" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M13 5c1-2 3-2 5-1-1 2-3 3-5 1z" fill="#6bb04a"/><path d="M8 11c0-1.5 1-2.5 2-2.7" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
 bread:'<path d="M4 11c0-4 4-6 8-6s8 2 8 6c0 1-.6 1.5-1.5 1.7V19a1 1 0 01-1 1h-11a1 1 0 01-1-1v-6.3C4.6 12.5 4 12 4 11z" fill="#e0a85a"/><path d="M9 8l2 3M13 8l2 3" stroke="#b9772f" stroke-width="1.4" stroke-linecap="round"/>',

@@ -27,6 +27,9 @@ function s($v, $max) {
     return function_exists('mb_substr') ? mb_substr($v, 0, $max, 'UTF-8') : substr($v, 0, $max);
 }
 
+require_once __DIR__ . '/prices.php';
+require_once __DIR__ . '/push.php';
+
 $CFG = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : null;
 
 /* ───── база данных ───── */
@@ -46,8 +49,8 @@ function migrate($pdo) {
     $dir = __DIR__ . '/storage';
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $flag = $dir . '/.migrated-1';
-    if (is_file($flag)) return;
     $t = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+    if (!is_file($flag)) {
     $pdo->exec('CREATE TABLE IF NOT EXISTS households(id CHAR(36) NOT NULL PRIMARY KEY, code VARCHAR(20) NOT NULL UNIQUE, created_at BIGINT NOT NULL)' . $t);
     $pdo->exec('CREATE TABLE IF NOT EXISTS users(id CHAR(36) NOT NULL PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(60) NOT NULL, gender CHAR(1) NOT NULL DEFAULT \'m\', pass VARCHAR(255) NOT NULL, household_id CHAR(36) NOT NULL, created_at BIGINT NOT NULL, KEY users_household (household_id))' . $t);
     $pdo->exec('CREATE TABLE IF NOT EXISTS hstate(household_id CHAR(36) NOT NULL, k VARCHAR(40) NOT NULL, value LONGTEXT NOT NULL, version INT NOT NULL, updated_at BIGINT NOT NULL, updated_by CHAR(36) NULL, PRIMARY KEY(household_id, k))' . $t);
@@ -55,6 +58,13 @@ function migrate($pdo) {
     $pdo->exec('CREATE TABLE IF NOT EXISTS media(id CHAR(32) NOT NULL PRIMARY KEY, household_id CHAR(36) NOT NULL, ext VARCHAR(5) NOT NULL, created_at BIGINT NOT NULL)' . $t);
     $pdo->exec('CREATE TABLE IF NOT EXISTS rate(ip VARCHAR(64) NOT NULL PRIMARY KEY, n INT NOT NULL, reset_at BIGINT NOT NULL)' . $t);
     @file_put_contents($flag, '1');
+    }
+    $flag2 = $dir . '/.migrated-2'; // устройства для пуш-уведомлений
+    if (!is_file($flag2)) {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS push_tokens(h CHAR(40) NOT NULL PRIMARY KEY, token VARCHAR(512) NOT NULL, user_id CHAR(36) NOT NULL, platform VARCHAR(12) NOT NULL DEFAULT \'android\', cats VARCHAR(40) NOT NULL, created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL, KEY push_tokens_user(user_id))' . $t);
+        $pdo->exec('CREATE TABLE IF NOT EXISTS push_recent(user_id CHAR(36) NOT NULL, type VARCHAR(10) NOT NULL, items TEXT NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(user_id, type))' . $t);
+        @file_put_contents($flag2, '1');
+    }
 }
 function q($sql, $a = []) { $st = db()->prepare($sql); $st->execute($a); return $st; }
 function one($sql, $a = []) { $r = q($sql, $a)->fetch(); return $r ? $r : null; }
@@ -248,6 +258,7 @@ function put_state($u, $scope, $key, $b) {
             else $pdo->prepare('INSERT INTO ustate(user_id,k,value,version,updated_at) VALUES(?,?,?,?,?)')->execute([$id, $key, $text, 1, $t]);
         }
         $pdo->commit();
+        if ($h) push_after_put($u, $key, $cur ? json_decode($cur['value'], true) : null, json_decode($text, true));
         return [200, '{"version":' . ($v + 1) . '}'];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -316,6 +327,11 @@ function run() {
     if ($r === '/household/join' && $method === 'POST') out(200, jenc(join_pair($u, body())));
     if ($r === '/household/leave' && $method === 'POST') out(200, jenc(leave_pair($u)));
     if ($r === '/media' && $method === 'POST') out(201, jenc(save_media($u, body(12000000))));
+    if ($r === '/push/config' && $method === 'GET') out(200, jenc(['enabled' => push_enabled()]));
+    if ($r === '/push/register' && $method === 'POST') out(200, jenc(push_register($u, body())));
+    if ($r === '/push/unregister' && $method === 'POST') { $b = body(); q('DELETE FROM push_tokens WHERE h=? AND user_id=?', [sha1(s($b->token ?? '', 512)), $u['id']]); out(200, '{"ok":true}'); }
+    if ($r === '/prices/providers' && $method === 'GET') out(200, jenc(['providers' => price_providers_public()]));
+    if ($r === '/prices/lookup' && $method === 'POST') out(200, jenc(price_lookup(body(100000))));
     if ($method === 'PUT' && preg_match('#^/state/(h|u)/([a-z]+)$#', $r, $m)) {
         $res = put_state($u, $m[1], $m[2], body(6000000));
         out($res[0], $res[1]);

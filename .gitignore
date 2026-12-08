@@ -6,3 +6,5 @@ apps/mobile/.env
 apps/api/data/
 .env
 backups/
+apps/mobile/google-services.json
+firebase-service-account*.json

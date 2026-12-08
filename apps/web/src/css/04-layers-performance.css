@@ -1,0 +1,9 @@
+
+.top{position:relative;z-index:20}.search{z-index:20}.rq{z-index:30}
+
+/* ───── Производительность: окно готовки без размытия, анимация только transform/opacity ───── */
+#ck{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(12,8,22,.62)!important}
+.modal .ckc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important;will-change:transform,opacity;contain:layout paint}
+@keyframes inF{from{opacity:0;transform:translate3d(22px,0,0)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translate3d(-22px,0,0)}to{opacity:1;transform:none}}
+.a-f{animation:inF .16s ease-out}.a-b{animation:inB .16s ease-out}

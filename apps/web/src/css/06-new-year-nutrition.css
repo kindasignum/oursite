@@ -7,3 +7,12 @@
 #v-nut .f label span.hint{display:block;margin:0}
 #v-nut input.pq{width:92px}
 .nyd .row,.nrow{gap:8px}
+
+/* ───── Исправления ───── */
+/* Панель с открытым списком поднимается над соседними панелями (у каждой .px свой слой из-за blur) */
+.px.dd-up,.px:has(.ddl:not([hidden])){position:relative;z-index:12}
+.ddl{z-index:60}
+.ddl.up{top:auto;bottom:100%;margin:0 0 4px}
+/* «Цены в магазинах»: тот же отступ 16px, что между остальными блоками */
+#v-shop .two2{margin-bottom:16px}
+

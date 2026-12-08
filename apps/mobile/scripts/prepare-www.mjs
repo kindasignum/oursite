@@ -12,7 +12,9 @@ if (!/^https:\/\/[^/\s]+/.test(api)) {
   console.error('Не задан адрес сервера. Создайте файл apps/mobile/.env со строкой API_BASE_URL=https://ваш-домен');
   process.exit(1);
 }
-execFileSync(process.execPath, [path.join(webDir, 'scripts', 'build.mjs')], { stdio: 'inherit', env: { ...process.env, API_BASE_URL: api } });
+// Пуши от партнёра включаем, только если подключён Firebase (иначе плагин при запуске упал бы)
+const push = fs.existsSync(path.join(here, '..', 'google-services.json')) || !!process.env.GOOGLE_SERVICES_JSON_FILE;
+execFileSync(process.execPath, [path.join(webDir, 'scripts', 'build.mjs')], { stdio: 'inherit', env: { ...process.env, API_BASE_URL: api, PUSH_ENABLED: push ? '1' : '0' } });
 fs.rmSync(www, { recursive: true, force: true });
 fs.cpSync(path.join(webDir, 'dist'), www, { recursive: true });
 console.log(`mobile: сайт скопирован в ${www}, сервер: ${api}`);

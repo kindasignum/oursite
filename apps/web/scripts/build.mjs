@@ -18,7 +18,8 @@ fs.writeFileSync(path.join(out, 'app.css'), css);
 fs.writeFileSync(path.join(out, 'app.js'), js);
 fs.writeFileSync(path.join(out, 'index.html'), fs.readFileSync(path.join(src, 'index.template.html'), 'utf8').replaceAll('__V__', v));
 // Адрес сервера. Для сайта на том же домене, что и сервер, оставляем пустым.
-const cfg = { API_BASE_URL: process.env.API_BASE_URL || '', MODE: process.env.APP_MODE || 'online' };
+// PUSH: в APK включается, когда подключён Firebase (apps/mobile/google-services.json), см. apps/mobile/PUSH.md
+const cfg = { API_BASE_URL: process.env.API_BASE_URL || '', MODE: process.env.APP_MODE || 'online', PUSH: process.env.PUSH_ENABLED === '1' };
 fs.writeFileSync(path.join(out, 'config.js'), `window.APP_CONFIG=${JSON.stringify(cfg)};\n`);
 for (const f of fs.readdirSync(pub)) fs.copyFileSync(path.join(pub, f), path.join(out, f));
-console.log(`web: собрано в ${out} (версия ${v}, режим ${cfg.MODE}, API «${cfg.API_BASE_URL || 'тот же домен'}»)`);
+console.log(`web: собрано в ${out} (версия ${v}, режим ${cfg.MODE}, API «${cfg.API_BASE_URL || 'тот же домен'}», push ${cfg.PUSH ? 'вкл' : 'выкл'})`);

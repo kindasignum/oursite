@@ -19,14 +19,30 @@ function draw(){
  L.sort(function(a,b){var k=hv?b.got/b.r.n.length-a.got/a.r.n.length:0;if(k)return k;
   return st.sort==='r'?avg(b.r)-avg(a.r):st.sort==='t'?a.r.m-b.r.m:st.sort==='d'?a.r.d-b.r.d:a.r.t.localeCompare(b.r.t,'ru')});
  $('count').textContent='Найдено рецептов: '+L.length;
+ $('catT').textContent=st.fav?'Избранное':'Рецепты';$('readyBtn').className='btn'+(st.ready?' on':'');
+ var rdy=R.filter(function(r){return nm(r).every(function(i){return has(st.have,i)})}).length,near=R.filter(function(r){var m=nm(r).filter(function(i){return!has(st.have,i)}).length;return m>0&&m<=2}).length;
+ $('pstat').innerHTML=hv?'<b class="ok">Можно готовить сразу: '+rdy+'</b> · не хватает 1–2 продуктов: '+near:'Отметьте продукты, и сверху окажутся блюда, которые можно приготовить.';
+ renderToday();
  var g=$('grid');g.innerHTML='';g.dataset.cols=st.cols;
  if(!L.length){g.innerHTML='<div class="empty px"><span style="display:block">'+icon('soup',56)+'</span>Ничего не нашлось. Уберите часть продуктов или фильтров.</div>';return}
  L.forEach(function(o){var r=o.r,c=document.createElement('article');c.className='card';
   var s=hv?(o.miss.length?'<div class="st">Есть '+o.got+' из '+r.n.length+'. Нет: '+o.miss.join(', ')+'</div>':'<div class="st ok">Можно готовить сейчас</div>'):'';
   c.innerHTML='<div class="tile'+(r.pic?' pic':'')+'">'+(r.pic?'<img src="'+r.pic+'" alt="">':icon(r.i,56))+rateHTML(r)+'<button class="btn fav'+(r.f?' on':'')+'" aria-label="В избранное">'+(r.f?'♥':'♡')+'</button></div><h2>'+r.t+'</h2><div class="tags"><span class="tag">'+r.x+'</span>'+r.g.map(function(t){return'<span class="tag">'+t+'</span>'}).join('')+'</div>'+s+'<div class="meta"><span>'+r.m+' мин</span><span>'+bolts(r.d)+'</span><span>'+(r.b?'':r.a)+'</span></div>';
   c.querySelector('.fav').onclick=function(e){e.stopPropagation();r.f=r.f?0:1;draw()};c.onclick=function(){openR(r)};g.appendChild(c)})}
+function renderToday(){var t=$('today');if(!t||typeof MENU==='undefined'||typeof SHOP==='undefined'||typeof WD==='undefined')return;
+ var d=new Date(),k=iso(d),h='<section class="px pad"><h2>Сегодня</h2><p class="hint" style="margin:2px 0 12px">'+WD[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()]+'</p>';
+ MEALS.forEach(function(m){var es=MENU.filter(function(e){return e.d===k&&e.m===m});
+  if(es.length)es.forEach(function(e){h+='<a class="tm" data-e="'+e.id+'"><small>'+m+'</small><b>'+(e.r?e.r.t:e.txt)+'</b></a>'});
+  else h+='<div class="tl"><span>'+m+'</span><button type="button" class="btn sm" data-a="'+m+'">+ Добавить</button></div>'});
+ var os=SHOP.filter(function(x){return!x.done});
+ h+='</section><section class="px pad"><h2>Список покупок</h2>'+(os.length?'<p style="margin:10px 0 0">'+os.slice(0,4).map(function(x){return esc(x.k)+', '+esc(x.q)}).join('<br>')+(os.length>4?'<br><span class="hint">и ещё '+(os.length-4)+'</span>':'')+'</p>':'<p class="hint">Пока пусто.</p>')+'<button type="button" class="btn" id="tShop" style="margin-top:14px;width:100%;justify-content:center">Открыть список</button></section>';
+ t.innerHTML=h;
+ t.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){openMp(k,b.dataset.a)}});
+ t.querySelectorAll('[data-e]').forEach(function(a){a.onclick=function(){var e=MENU.filter(function(x){return x.id===+a.dataset.e})[0];if(e&&e.r)openR(e.r)}});
+ $('tShop').onclick=function(){show('shop')}}
 $('q').oninput=function(e){st.q=e.target.value;draw();rqShow()};
 $('iq').oninput=function(e){st.iq=e.target.value;draw()};
+$('readyBtn').onclick=function(){st.ready=!st.ready;draw()};
 $('sort').onchange=function(e){st.sort=e.target.value;draw()};
 $('clr').onclick=function(){st.have=[];st.tags=[];st.methods=[];st.ready=false;st.max=999;st.src='';st.iq='';$('iq').value='';draw()};
 document.querySelectorAll('#cols [data-c]').forEach(function(b){b.onclick=function(){st.cols=+b.dataset.c;try{localStorage.setItem('cols',st.cols)}catch(e){}draw()}});

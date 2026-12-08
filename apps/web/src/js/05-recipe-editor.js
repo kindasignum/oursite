@@ -10,15 +10,16 @@ $('aImgB').onclick=function(){$('aImgF').click()};
 $('aImgF').onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,800/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  aImgs.push(c.toDataURL(/png|webp|gif|svg/.test(f.type)?'image/png':'image/jpeg',.8));var t=$('aS'),p=t.selectionStart;t.value=t.value.slice(0,p)+'\n[img='+(aImgs.length-1)+']\n'+t.value.slice(p);prev()};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''};
 var IN={apple:'Яблоко',bread:'Хлеб',carrot:'Морковь',cake:'Торт',cookie:'Печенье',soup:'Суп',chicken:'Курица',salad:'Салат',steak:'Мясо',rice:'Рис',fish:'Рыба',pasta:'Паста'},aIv='apple',aXv='Плита',aDv=1,aImgs=[],aRows=[{k:'',q:''}];
-function closeDD(){document.querySelectorAll('.ddl').forEach(function(l){l.hidden=true})}
+function closeDD(){document.querySelectorAll('.ddl').forEach(function(l){l.hidden=true;l.classList.remove('up')});document.querySelectorAll('.dd-up').forEach(function(e){e.classList.remove('dd-up')})}
+function ddLift(h){for(var e=h.parentElement;e;e=e.parentElement)if(e.classList.contains('px'))e.classList.add('dd-up')}
 document.addEventListener('click',closeDD);
 function mkDD(host,c){host.className='dd';host.innerHTML='<button type="button" class="btn"></button><div class="ddl" hidden>'+(c.search?'<input class="dds" placeholder="Поиск" autocomplete="off" spellcheck="false">':'')+(c.pin?'<div class="ddi pin" data-p="1">+ '+c.pin.l+'</div><hr>':'')+'<div class="ddo"></div></div>';
  var b=host.firstChild,l=b.nextSibling,o=l.querySelector('.ddo'),inp=l.querySelector('.dds'),sh=[];
  function cur(){if(c.off&&c.off())return'<span style="color:var(--tx2)">Используется своё изображение</span>';var it=c.items().filter(function(x){return x.v===c.val()})[0];return it?(it.i?icon(it.i,28):'')+'<span>'+it.l+'</span>':'<span style="color:var(--tx2)">'+(c.ph||'Выбрать')+'</span>'}
  function fill(q){sh=c.items().filter(function(x){return !q||x.l.toLowerCase().indexOf(q)>-1});o.innerHTML=sh.length?sh.map(function(x,n){return'<div class="ddi" data-n="'+n+'">'+(x.i?icon(x.i,28):'')+'<span>'+x.l+'</span></div>'}).join(''):'<div class="hint" style="padding:6px 8px">Ничего не найдено</div>'}
- b.onclick=function(e){e.stopPropagation();var was=l.hidden;closeDD();l.hidden=!was;if(was){fill('');if(inp){inp.value='';inp.focus()}}};
+ b.onclick=function(e){e.stopPropagation();var was=l.hidden;closeDD();l.hidden=!was;if(was){ddLift(host);fill('');if(inp){inp.value='';inp.focus()}var r=l.getBoundingClientRect(),t=b.getBoundingClientRect();if(r.bottom>innerHeight-8&&t.top>r.height+8)l.classList.add('up')}};
  if(inp)inp.oninput=function(){fill(inp.value.toLowerCase())};
- l.onclick=function(e){e.stopPropagation();var t=e.target.closest('.ddi');if(!t)return;l.hidden=true;if(t.dataset.p)c.pin.fn(inp?inp.value.trim():'');else{c.set(sh[+t.dataset.n].v);b.innerHTML=cur()}};
+ l.onclick=function(e){e.stopPropagation();var t=e.target.closest('.ddi');if(!t)return;closeDD();if(t.dataset.p)c.pin.fn(inp?inp.value.trim():'');else{c.set(sh[+t.dataset.n].v);b.innerHTML=cur()}};
  var api={refresh:function(){b.disabled=!!(c.off&&c.off());b.innerHTML=cur()}};api.refresh();return api}
 function setIcon(k){aIv=k;ddI.refresh()}
 var ddI=mkDD($('aId'),{items:function(){return Object.keys(IN).map(function(k){return{v:k,l:IN[k],i:k}})},val:function(){return aIv},set:function(v){aIv=v},off:function(){return!!aPic}});

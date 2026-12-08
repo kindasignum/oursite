@@ -19,13 +19,19 @@ jobs:
       - name: Установить Capacitor
         working-directory: apps/mobile
         run: npm install
+      - name: Подключить Firebase (необязательно, для пушей от партнёра)
+        working-directory: apps/mobile
+        env: { GOOGLE_SERVICES_JSON: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json; echo "Firebase подключён";
+          else echo "::notice::Секрет GOOGLE_SERVICES_JSON не задан: пуши от партнёра выключены, таймер готовки работает (см. apps/mobile/PUSH.md)"; fi
       - name: Собрать сайт с адресом сервера
         working-directory: apps/mobile
         env: { API_BASE_URL: "${{ vars.API_BASE_URL }}" }
         run: npm run prepare:www
       - name: Создать Android-проект
         working-directory: apps/mobile
-        run: npx cap add android && npx cap sync android
+        run: npx cap add android && npx cap sync android && node scripts/patch-android.mjs
       - name: Иконки (необязательно)
         working-directory: apps/mobile
         continue-on-error: true

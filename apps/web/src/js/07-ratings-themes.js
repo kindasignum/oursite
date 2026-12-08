@@ -29,29 +29,19 @@ $('aS').addEventListener('keydown',function(e){var k=e.code,c=e.ctrlKey||e.metaK
  else if(c&&e.shiftKey&&!e.altKey)f={Digit8:function(){lst(0)},Digit7:function(){lst(1)}}[k];
  else if(e.altKey&&!c&&!e.shiftKey)f={KeyV:function(){$('aVid').click()},KeyS:function(){$('aStp').click()},KeyP:function(){$('aImgB').click()}}[k];
  if(f){e.preventDefault();f()}});
-function bolts(d){if(skin==='mc')return pbolts(d);var h='<span class="bolts" title="'+['','Легко','Средне','Сложно'][d]+'" aria-label="Сложность: '+['','легко','средне','сложно'][d]+'">';for(var i=0;i<3;i++)h+='<svg viewBox="0 0 24 24" width="15" height="15"><path class="bz'+(i<d?'':' off')+'" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';return h+'</span>'}
+function bolts(d){var h='<span class="bolts" title="'+['','Легко','Средне','Сложно'][d]+'" aria-label="Сложность: '+['','легко','средне','сложно'][d]+'">';for(var i=0;i<3;i++)h+='<svg viewBox="0 0 24 24" width="15" height="15"><path class="bz'+(i<d?'':' off')+'" d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';return h+'</span>'}
 function tipHTML(r){return'<div class="tg">'+[['me',me.name,me.g],['p',me.partner||'Партнёр',PG]].map(function(x){var v=r.rt&&r.rt[x[0]];return avOf(x[0],22)+'<b>'+x[1]+'</b>'+(v?stars(v)+'<span class="num">'+v+'</span>':'<span class="hint" style="grid-column:span 2">ещё не оценил'+(x[2]==='f'?'а':'')+'</span>')}).join('')+'</div>'}
 var site={pic:'',ic:'cake'};try{site.pic=localStorage.getItem('logo')||'';site.ic=localStorage.getItem('logoI')||'cake'}catch(e){}
 function logoHTML(z){return site.pic?'<img class="av" style="border-radius:8px;width:'+z+'px;height:'+z+'px" alt="" src="'+site.pic+'">':icon(site.ic,z)}
 function setLogo(){$('logoImg').innerHTML=logoHTML(40);$('logoImg2').innerHTML=logoHTML(40)}
 function setSite(u){site.pic=u;try{localStorage.setItem('logo',u)}catch(e){}setLogo();renderAcc()}
-var skin='std';try{skin=localStorage.getItem('skin')||'std'}catch(e){}
-document.documentElement.dataset.skin=skin;
-function setSkin(k){skin=k;document.documentElement.dataset.skin=k;try{localStorage.setItem('skin',k)}catch(e){}refreshIcons()}
 function isDark(){var t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
 function setMode(m){document.documentElement.dataset.theme=m;try{localStorage.setItem('theme',m)}catch(e){}}
 function themeUI(){var d=isDark();function b(a,v,on,l){return'<button type="button" class="btn sm'+(on?' on':'')+'" data-'+a+'="'+v+'">'+l+'</button>'}
- return'<div class="hint">Оформление</div><div class="chips" style="margin:6px 0 12px">'+b('sk','std',skin==='std','Стандартный')+b('sk','mc',skin==='mc','Minecraft')+'</div><div class="hint">Режим</div><div class="chips" style="margin-top:6px">'+b('md','light',!d,'Дневной')+b('md','dark',d,'Ночной')+'</div><div class="hint" style="margin-top:12px">Фон сайта</div><div class="row" style="margin-top:6px"><button type="button" class="btn sm b-g" id="bgB">Загрузить картинку</button>'+(bgImg?'<button type="button" class="btn sm b-r" id="bgX">Убрать</button>':'')+'</div><input type="file" id="bgF" accept="image/*" hidden>'}
-var PXC={};
+ return'<div class="hint">Режим</div><div class="chips" style="margin-top:6px">'+b('md','light',!d,'Дневной')+b('md','dark',d,'Ночной')+'</div><div class="hint" style="margin-top:12px">Фон сайта</div><div class="row" style="margin-top:6px"><button type="button" class="btn sm b-g" id="bgB">Загрузить картинку</button>'+(bgImg?'<button type="button" class="btn sm b-r" id="bgX">Убрать</button>':'')+'</div><input type="file" id="bgF" accept="image/*" hidden>'}
 function h2r(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
-function pxIcon(n,s){if(!PXC[n]){var g=I[n],W=18,cell=function(x,y){x-=1;y-=1;return x<0||y<0||x>15||y>15?null:(g[y>>1][x>>1]!=='.'?g[y>>1][x>>1]:null)},rows=[];
- for(var y=0;y<W;y++){var row=[];for(var x=0;x<W;x++){var c=cell(x,y),col=null;
-  if(c){var r=h2r(P[c]),d=0,f=function(a,b){return cell(a,b)};if(!f(x,y-1)||!f(x-1,y))d+=38;if(!f(x,y+1)||!f(x+1,y))d-=44;d+=((x*7+y*13)%5===0?-14:0)+((x*3+y*5)%7===0?10:0);col='rgb('+r.map(function(v){return Math.max(0,Math.min(255,v+d))}).join(',')+')'}
-  else if(cell(x,y-1)||cell(x,y+1)||cell(x-1,y)||cell(x+1,y))col='#2a1d12';
-  row.push(col)}rows.push(row)}
- var h='';rows.forEach(function(row,y){for(var x=0;x<W;){var c=row[x],e=x;while(e<W&&row[e]===c)e++;if(c)h+='<rect x="'+x+'" y="'+y+'" width="'+(e-x)+'" height="1" fill="'+c+'"/>';x=e}});PXC[n]=h}
- return'<svg viewBox="0 0 18 18" width="'+s+'" height="'+s+'" aria-hidden="true">'+PXC[n]+'</svg>'}
-function icon(n,s){return skin==='mc'?pxIcon(n,s):smIcon(n,s)}
+
+function icon(n,s){return smIcon(n,s)}
 function refreshIcons(){document.querySelectorAll('[data-i][data-s]').forEach(function(e){e.innerHTML=icon(e.dataset.i,+e.dataset.s)});setLogo();setPairAv();ddAll();if(view==='cat')draw();if(view==='acc')renderAcc();if(view==='recipe'&&cur)openR(cur);if(openId)renderCook()}
 var bgImg='';try{bgImg=localStorage.getItem('bg')||''}catch(e){}
 function accentFrom(src,done){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=48;var g=c.getContext('2d');g.drawImage(im,0,0,48,48);var d=g.getImageData(0,0,48,48).data,H=[],i;for(i=0;i<36;i++)H.push(0);
