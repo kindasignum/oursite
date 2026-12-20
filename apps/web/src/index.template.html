@@ -43,7 +43,7 @@
       <div class="chips" id="ings"></div>
       <div class="pst"><p id="pstat"></p><button type="button" class="btn" id="readyBtn">Только готовое</button></div>
     </section>
-    <div class="frow"><div class="chips" id="tags"></div><div class="chips" id="times"></div><button class="btn" id="favBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>Избранное</button></div>
+    <div class="frow"><div class="chips" id="tags"></div><div class="chips" id="times"></div><button class="btn" id="nyBtn"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l-5 7h3l-4 6h4l-2 3h8l-2-3h4l-4-6h3z"/><path d="M12 19v3"/></svg>Новый год</button><button class="btn" id="favBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>Избранное</button></div>
     <details class="fg more" data-k="more"><summary>Ещё фильтры</summary><div class="mrow"><div><h3>Способ приготовления</h3><div class="chips" id="methods"></div></div><div><h3>Источник</h3><div class="chips" id="srcs"></div></div></div><button class="btn rs" id="clr">Сбросить фильтры</button></details>
   </div>
   <div class="bar">
@@ -63,6 +63,7 @@
 <label>Время, мин<input id="aM" type="number" min="1" value="30"></label>
 <div class="fld"><h3>Сложность</h3><div id="aDd"></div></div>
 <div style="margin-bottom:12px"><h3>Тип блюда</h3><div class="chips" id="aG"></div></div>
+<label class="nyChk"><input type="checkbox" id="aNy"><span><b>Новогоднее блюдо</b> появится в разделе «Новый год», а в книге рецептов получит праздничную рамку</span></label>
 <div style="margin-bottom:12px"><h3>Ингредиенты</h3><div id="aR"></div><button type="button" class="btn b-g" id="aRadd">+ Ингредиент</button></div>
 <div style="margin-bottom:12px"><h3>Описание и шаги</h3><div class="tb row"><button type="button" class="btn b-a sm" data-t="b" aria-label="Жирный"><b>Ж</b></button><button type="button" class="btn b-a sm" data-t="i" aria-label="Курсив"><i>К</i></button><button type="button" class="btn b-a sm" data-t="u" aria-label="Подчёркнутый"><u>Ч</u></button><button type="button" class="btn b-a sm" id="aUl">• Список</button><button type="button" class="btn b-a sm" id="aOl">1. Список</button><button type="button" class="btn b-a sm" id="aLn">Ссылка</button><button type="button" class="btn b-a sm" id="aVid">Видео</button><button type="button" class="btn b-a sm" id="aStp">Шаг</button><button type="button" class="btn b-a sm" id="aImgB">Картинка</button><input type="file" id="aImgF" accept="image/*" hidden></div><p class="hint" style="margin:6px 0 0">Шаг: [step=порядок,минуты]текст[/step], таймер необязателен.</p><textarea id="aS" rows="8" style="margin-top:8px"></textarea><h3 style="margin-top:10px">Предпросмотр</h3><div id="aP" class="bb px pad"></div></div>
 <button class="btn on big" id="aSave">Сохранить рецепт</button> <span id="aMsg" class="hint"></span></div></section>

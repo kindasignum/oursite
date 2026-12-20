@@ -1,0 +1,63 @@
+/* ═════ Новый год: венок вокруг рецептов, ночная сцена со снегом и гирляндами ═════ */
+:root{--wreath-a:#1f5a37;--wreath-b:#3d8a56;--wreath-c:#174a2c;--berry:#d93a2b}
+
+/* ── рамка-венок: хвойное кольцо по краю карточки, ягоды и бант сверху ── */
+.card.ny,.rhead.ny{position:relative;border:0;isolation:isolate}
+.card.ny{padding:21px 21px 17px}
+.rhead.ny{padding:27px}
+.card.ny::before,.rhead.ny::before,.card.ny::after,.rhead.ny::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:10px;pointer-events:none;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+.card.ny::before,.rhead.ny::before{z-index:-1;
+ background:repeating-linear-gradient(55deg,var(--wreath-a) 0 3px,var(--wreath-b) 3px 6px,var(--wreath-c) 6px 9px),var(--wreath-a)}
+.card.ny::after,.rhead.ny::after{z-index:1;border-radius:inherit;
+ background:
+  radial-gradient(circle 3.3px at 5px 14%,var(--berry) 96%,transparent),radial-gradient(circle 3.3px at 5px calc(14% + 9px),var(--berry) 96%,transparent),radial-gradient(circle 3.3px at 11px calc(14% + 4px),var(--berry) 96%,transparent),
+  radial-gradient(circle 3.3px at calc(100% - 5px) 70%,var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(100% - 5px) calc(70% + 9px),var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(100% - 11px) calc(70% + 4px),var(--berry) 96%,transparent),
+  radial-gradient(circle 3.3px at 22% calc(100% - 5px),var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(22% + 9px) calc(100% - 5px),var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(22% + 4px) calc(100% - 11px),var(--berry) 96%,transparent),
+  radial-gradient(circle 3.3px at 78% 5px,var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(78% - 9px) 5px,var(--berry) 96%,transparent),radial-gradient(circle 3.3px at calc(78% - 4px) 11px,var(--berry) 96%,transparent)}
+/* бант: отдельным слоем сверху по центру (внутри карточки, чтобы не обрезался) */
+.card.ny>.tile::before,.rhead.ny>.tile::before{content:"";position:absolute;z-index:3;left:50%;top:-18px;width:38px;height:24px;margin-left:-19px;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Cpath d='M20 13C14 2 3 1 3 8s9 8 17 5z' fill='%23c93a22'/%3E%3Cpath d='M20 13C26 2 37 1 37 8s-9 8-17 5z' fill='%23c93a22'/%3E%3Cpath d='M20 13l-9 12 5-1 4-6 4 6 5 1z' fill='%23a82f1b'/%3E%3Ccircle cx='20' cy='13' r='4' fill='%23e8503a'/%3E%3C/svg%3E") center/contain no-repeat}
+.card.ny>.tile,.rhead.ny>.tile{overflow:visible}
+.card.ny:hover{border-color:transparent;box-shadow:0 8px 22px color-mix(in srgb,var(--wreath-b) 35%,transparent)}
+.tag.nyTag{background:#e1eedf;color:#1f5237;font-weight:600}
+:root[data-theme="dark"] .tag.nyTag{background:#22372a;color:#bfe6cd}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.nyTag{background:#22372a;color:#bfe6cd}}
+.nyChk{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;cursor:pointer;line-height:1.35}
+.nyChk input{width:20px!important;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ac)}
+
+/* ── страница «Новый год»: ночное небо, снег (холст #nySnow), гирлянды ── */
+main[data-v="ny"]{position:relative;background:radial-gradient(120% 60% at 50% 0,#1d4a3f 0,#0f2b27 55%,#0a1c1c 100%) fixed;color:#e8f2ec}
+main[data-v="ny"]>*{position:relative;z-index:1}
+#nySnow{position:fixed;top:0;z-index:0;pointer-events:none}
+#nySnow[hidden]{display:none}
+#v-ny{max-width:1240px}
+.nyHero{position:relative;margin:-8px -36px 18px;padding:0 36px}
+.nyGl{height:100px;margin:0 -36px;overflow:hidden;pointer-events:none}
+.nyGl svg{display:block}
+.nyT{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-top:-6px}
+.nyT h1{margin:0;color:#fff;font-size:38px;text-shadow:0 2px 18px rgba(255,214,120,.35)}
+.nyT b{color:#ffe3a1;font-size:17px}
+.bulb .gl{fill:var(--c);opacity:.3}
+.bulb .bd{fill:var(--c)}
+.bulb{animation:nyTw 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes nyTw{0%,100%{opacity:1}50%{opacity:.42}}
+.nyBar{margin-bottom:18px;gap:12px;align-items:center}
+#nyAdd{height:44px;padding:0 18px;font-weight:600;background:var(--hot);border-color:var(--hot);color:var(--onhot)}
+#nyAdd:hover{filter:brightness(1.08);background:var(--hot)}
+.nyCols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.nyMain{min-width:0}.nySide{display:flex;flex-direction:column;gap:16px;min-width:0}
+.nySide>.pad{margin:0}
+.nyG{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+main[data-v="ny"] .px,main[data-v="ny"] .card{color:var(--tx)}
+main[data-v="ny"] .btn.b-r{color:var(--tx)}
+.nyEmpty{margin:0}.nyEmpty .hint{margin:8px 0 0}
+.nyd2{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.nyd2 select{background:var(--card);border:1px solid var(--bd2);border-radius:8px;padding:3px 6px;color:var(--tx)}
+.nyN{flex:1;min-width:0;cursor:pointer;font-weight:600;color:var(--tx);text-decoration:none}
+.nyN:hover{color:var(--ac);text-decoration:underline}
+.nyEnd{margin-top:20px;align-items:center;gap:12px}
+.nyEnd .hint{color:#b9d3c6}
+@media(max-width:1100px){.nyCols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.nyHero{margin:-4px -16px 14px;padding:0 16px}.nyGl{margin:0 -16px;height:84px}.nyT h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.bulb{animation:none}}

@@ -19,7 +19,7 @@ var SNAP={
  menu:function(){return MENU.map(function(e){return{id:e.id,d:e.d,m:e.m,r:e.r?e.r.uid:null,txt:e.txt,who:e.who==='me'?BE.uid:(BE.pid||'p')}})},
  pantry:function(){return PAN},
  shop:function(){return SHOP},
- ny:function(){return{id:NY.id,off:NY.off,chk:NY.chk,items:NY.items}},
+ ny:function(){return{id:NY.id,off:NY.off,chk:NY.chk,mul:NY.mul,gone:NY.gone,items:NY.items}},
  nutdata:function(){return{ck:NU.ck,sv:NU.sv,nd:NU.nd,pc:NU.pc}},
  prefs:function(){ensureUid();var f={},t={};R.forEach(function(r){if(r.f)f[r.uid]=1;if(r.rt&&r.rt.me)t[r.uid]=r.rt.me});return{fav:f,rt:t}},
  nut:function(){var di={};Object.keys(NU.di).forEach(function(k){if(k.indexOf('0|')===0)di[k]=NU.di[k]});return{pr:NU.pr[0],di:di}}
@@ -33,7 +33,7 @@ var APPLY={
   MENU.push({id:e.id,d:e.d,m:e.m,r:r||null,txt:e.txt||'',who:e.who===BE.uid?'me':'p'});if(e.id>mid)mid=e.id})},
  pantry:function(v){PAN.length=0;v.forEach(function(x){PAN.push(x)})},
  shop:function(v){SHOP.length=0;v.forEach(function(x){SHOP.push(x)})},
- ny:function(v){NY.id=v.id||0;NY.off=v.off||'';NY.chk=v.chk||{};NY.items=v.items||[]},
+ ny:function(v){NY.id=v.id||0;NY.off=v.off||'';NY.chk=v.chk||{};NY.mul=v.mul||{};NY.gone=v.gone||{};NY.items=v.items||[]},
  nutdata:function(v){NU.ck=v.ck||{};NU.sv=v.sv||{};NU.nd=v.nd||{};NU.pc=v.pc||{};Object.assign(ND,NU.nd);Object.assign(PC,NU.pc)},
  prefs:function(v){R.forEach(function(r){r.f=v.fav&&v.fav[r.uid]?1:0;var t=r.rt||{};if(v.rt&&v.rt[r.uid])t.me=v.rt[r.uid];else delete t.me;r.rt=t})},
  nut:function(v){if(v.pr)NU.pr[0]=v.pr;Object.keys(NU.di).forEach(function(k){if(k.indexOf('0|')===0)delete NU.di[k]});Object.assign(NU.di,v.di||{})}
@@ -41,8 +41,8 @@ var APPLY={
 function beSnap(k){return JSON.stringify(SNAP[k]())}
 function bePartnerRt(){var ch=0,pr=BE.pp&&BE.pp.rt||{};R.forEach(function(r){var v=pr[r.uid]||0,c=(r.rt&&r.rt.p)||0;if(v!==c){r.rt=r.rt||{};if(v)r.rt.p=v;else delete r.rt.p;ch=1}});return ch}
 /* пустая книга для новой пары: только базовые рецепты */
-function emptyState(){var base=R.filter(function(r){return r.b});R.length=0;base.forEach(function(r){delete r.f;delete r.rt;delete r.lc;delete r.fp;R.push(r)});
- MENU.length=0;PAN.length=0;SHOP.length=0;NY.items=[];NY.chk={};NY.open={};NY.id=0;NY.off='';
+function emptyState(){var base=R.filter(function(r){return r.b});R.length=0;base.forEach(function(r){delete r.f;delete r.rt;delete r.lc;delete r.fp;delete r.ny;delete r.mig;R.push(r)});
+ MENU.length=0;PAN.length=0;SHOP.length=0;NY.items=[];NY.chk={};NY.mul={};NY.gone={};NY.open={};NY.id=0;NY.off='';
  NU.ck={};NU.sv={};NU.di={};NU.pr[0]={s:me.g==='f'?'f':'m',a:30,h:me.g==='f'?165:178,w:me.g==='f'?60:75,act:1.375,pct:0,pp:1.6,ff:1}}
 
 /* забрать данные с сервера. first=true: полная загрузка (после входа) */

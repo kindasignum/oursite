@@ -5,24 +5,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/app.mjs';
-import { diffEvent, buildMessage, unesc, createPush, mergeNames } from '../src/push.mjs';
+import { diffEvents, buildMessage, unesc, createPush, mergeNames } from '../src/push.mjs';
 
 test('unesc: числовые и именованные сущности', () => {
   assert.equal(unesc('мясо &#38; рыба &#34;вкусно&#34; &lt;b&gt;'), 'мясо & рыба "вкусно" <b>');
 });
 
-test('diffEvent: список покупок, рецепты, Новый год', () => {
-  assert.equal(diffEvent('shop', null, [{ k: 'молоко' }]), null, 'первая запись раздела не считается');
-  const s = diffEvent('shop', [{ k: 'яйца' }], [{ k: 'яйца' }, { k: 'молоко' }, { k: 'хлеб' }, { k: 'молоко' }]);
-  assert.deepEqual(s, { type: 'shop', names: ['молоко', 'хлеб'] });
-  assert.equal(diffEvent('shop', [{ k: 'яйца' }], [{ k: 'яйца', done: 1 }]), null, 'отметка «куплено» не новость');
-  assert.equal(diffEvent('shop', [{ k: 'яйца' }], []), null, 'удаление не новость');
-  const r = diffEvent('recipes', [{ uid: 'r1', t: 'Борщ' }, { uid: 'rb', t: 'Базовый', b: 1 }],
-    [{ uid: 'r1', t: 'Борщ (правка)' }, { uid: 'r2', t: 'Плов &#38; салат' }, { uid: 'r3', t: 'Базовый2', b: 1 }, { t: 'без uid' }]);
-  assert.deepEqual(r, { type: 'recipe', names: ['Плов & салат'], uid: 'r2' }, 'правка и базовые рецепты не считаются');
-  const n = diffEvent('ny', { items: [{ id: 1, r: 'Греческий салат' }] }, { items: [{ id: 1, r: 'Греческий салат' }, { id: 2, t: 'Оливье' }, { id: 3, r: 'Запечённая рыба' }] });
-  assert.deepEqual(n, { type: 'ny', names: ['Оливье', 'Запечённая рыба'] });
-  assert.equal(diffEvent('menu', [], [{}]), null);
+test('diffEvents: список покупок, рецепты, новогодние рецепты', () => {
+  assert.deepEqual(diffEvents('shop', null, [{ k: 'молоко' }]), [], 'первая запись раздела не считается');
+  assert.deepEqual(diffEvents('shop', [{ k: 'яйца' }], [{ k: 'яйца' }, { k: 'молоко' }, { k: 'хлеб' }, { k: 'молоко' }]), [{ type: 'shop', names: ['молоко', 'хлеб'] }]);
+  assert.deepEqual(diffEvents('shop', [{ k: 'яйца' }], [{ k: 'яйца', done: 1 }]), [], 'отметка «куплено» не новость');
+  assert.deepEqual(diffEvents('shop', [{ k: 'яйца' }], []), [], 'удаление не новость');
+  const old = [{ uid: 'r1', t: 'Борщ' }, { uid: 'rb', t: 'Базовый', b: 1 }, { uid: 'r9', t: 'Салат' }];
+  const r = diffEvents('recipes', old, [{ uid: 'r1', t: 'Борщ (правка)' }, { uid: 'rb', t: 'Базовый', b: 1 }, { uid: 'r9', t: 'Салат' },
+    { uid: 'r2', t: 'Плов &#38; салат' }, { uid: 'r3', t: 'Базовый2', b: 1 }, { t: 'без uid' }]);
+  assert.deepEqual(r, [{ type: 'recipe', names: ['Плов & салат'], uid: 'r2' }], 'правка и базовые рецепты не считаются');
+  const ny = diffEvents('recipes', old, [...old, { uid: 'r4', t: 'Оливье', ny: 1 }, { uid: 'r5', t: 'Борщ2' }]);
+  assert.deepEqual(ny, [{ type: 'recipe', names: ['Борщ2'], uid: 'r5' }, { type: 'ny', names: ['Оливье'], uid: 'r4' }], 'новый рецепт с флагом ny — это «блюдо на Новый год»');
+  const toggled = diffEvents('recipes', old, [{ uid: 'r1', t: 'Борщ', ny: 1 }, { uid: 'rb', t: 'Базовый', b: 1 }, { uid: 'r9', t: 'Салат' }]);
+  assert.deepEqual(toggled, [{ type: 'ny', names: ['Борщ'], uid: 'r1' }], 'включили метку у существующего рецепта');
+  assert.deepEqual(diffEvents('recipes', [{ uid: 'r1', t: 'Борщ', ny: 1 }], [{ uid: 'r1', t: 'Борщ' }]), [], 'снятие метки не новость');
+  assert.deepEqual(diffEvents('recipes', old, [...old, { uid: 'ny-3', t: 'Оливье', ny: 1, mig: 1 }, { uid: 'r1', t: 'Борщ', ny: 1, mig: 1 }]), [], 'перенос из старого раздела не рассылается');
+  assert.deepEqual(diffEvents('ny', { items: [] }, { items: [{ id: 1, t: 'x' }] }), [], 'старый список блюд больше не источник уведомлений');
+  assert.deepEqual(diffEvents('menu', [], [{}]), []);
 });
 
 test('buildMessage: род глагола и сокращение длинных списков', () => {
@@ -115,18 +120,17 @@ test('push: партнёр получает уведомление о новых
   void b;
 });
 
-test('push: Арина добавляет рецепт и блюдо на Новый год; категория «ny» у Арины выключена, у Леши включена', async () => {
+test('push: Арина добавляет рецепт и новогоднее блюдо; категория «ny» у Арины выключена, у Леши включена', async () => {
   const [a, b] = [globalThis.__a, globalThis.__b]; sent.length = 0;
   await call('PUT', '/api/v1/state/h/recipes', { value: [{ uid: 'r1', t: 'Борщ' }], baseVersion: 0 }, b);
   await call('PUT', '/api/v1/state/h/recipes', { value: [{ uid: 'r1', t: 'Борщ' }, { uid: 'r2', t: 'Плов' }], baseVersion: 1 }, b);
   await app.pushIdle();
   assert.equal(sent.length, 1); assert.equal(sent[0].token, TA); assert.equal(sent[0].title, 'Арина добавила новый рецепт'); assert.equal(sent[0].body, '«Плов»'); assert.deepEqual(sent[0].data, { type: 'recipe', uid: 'r2' });
-  await call('PUT', '/api/v1/state/h/ny', { value: { id: 1, items: [{ id: 1, r: 'Борщ' }] }, baseVersion: 0 }, b);
-  await call('PUT', '/api/v1/state/h/ny', { value: { id: 2, items: [{ id: 1, r: 'Борщ' }, { id: 2, t: 'Оливье' }] }, baseVersion: 1 }, b);
+  await call('PUT', '/api/v1/state/h/recipes', { value: [{ uid: 'r1', t: 'Борщ' }, { uid: 'r2', t: 'Плов' }, { uid: 'r3', t: 'Оливье', ny: 1 }], baseVersion: 2 }, b);
   await app.pushIdle();
-  assert.equal(sent.length, 2); assert.equal(sent[1].title, 'Арина добавила блюдо на Новый год'); assert.equal(sent[1].body, '«Оливье»');
-  // Арина отключила «ny», Леша добавляет блюдо: ей не приходит
-  await call('PUT', '/api/v1/state/h/ny', { value: { id: 3, items: [{ id: 1, r: 'Борщ' }, { id: 2, t: 'Оливье' }, { id: 3, t: 'Мандарины' }] }, baseVersion: 2 }, a);
+  assert.equal(sent.length, 2); assert.equal(sent[1].token, TA); assert.equal(sent[1].title, 'Арина добавила блюдо на Новый год'); assert.equal(sent[1].body, '«Оливье»'); assert.equal(sent[1].data.type, 'ny');
+  // Арина отключила «ny», Леша добавляет новогоднее блюдо: ей не приходит
+  await call('PUT', '/api/v1/state/h/recipes', { value: [{ uid: 'r1', t: 'Борщ' }, { uid: 'r2', t: 'Плов' }, { uid: 'r3', t: 'Оливье', ny: 1 }, { uid: 'r4', t: 'Мандарины', ny: 1 }], baseVersion: 3 }, a);
   await app.pushIdle(); assert.equal(sent.length, 2);
   void a;
 });

@@ -6,7 +6,7 @@ h1{font-weight:800;letter-spacing:-.5px}
 .btn:hover{background:var(--ac2)}
 .chips .btn,.btn.sm,.cols .btn{border-radius:999px}
 .btn.on{background:var(--hot);border-color:var(--hot);color:var(--onhot)}
-.chips .btn.on,.btn.sm.on,.cols .btn.on,nav .btn.on,#favBtn.on,#readyBtn.on,.cd.on{background:var(--ac2);border-color:var(--ac);color:var(--onac);font-weight:600}
+.chips .btn.on,.btn.sm.on,.cols .btn.on,nav .btn.on,#favBtn.on,#nyBtn.on,#readyBtn.on,.cd.on{background:var(--ac2);border-color:var(--ac);color:var(--onac);font-weight:600}
 .chips .btn{padding:0 14px;height:36px;font-size:14px;border-radius:999px}
 .chips .btn.sm{height:30px}
 .f input,.f select,.f textarea,.isearch,.pq,.pt input,.bar select,#v-nut select,.pt select,.nyd select{border-radius:12px;border:1px solid var(--bd2);background:var(--card)}
@@ -59,6 +59,7 @@ main:not([data-v="cat"]) :is(.cwrap,#catT){display:none}
 .pst p{margin:0;flex:1;min-width:200px;color:var(--tx2)}
 #readyBtn{height:36px;padding:0 14px;border-radius:999px;font-size:14px}
 .frow{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:center}
+#nyBtn,#favBtn{display:inline-flex;align-items:center;gap:6px}
 #favBtn{margin-left:auto;height:36px;padding:0 14px;border-radius:999px;font-size:14px}
 #favBtn.on svg{fill:var(--hot);color:var(--hot)}
 .fg.more{border:0;padding:0}

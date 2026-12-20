@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { openDb } from './db.mjs';
 import { hashPassword, checkPassword, signToken, verifyToken } from './auth.mjs';
-import { CATS, diffEvent, buildMessage, mergeNames } from './push.mjs';
+import { CATS, diffEvents, buildMessage, mergeNames } from './push.mjs';
 import { publicProviders, lookup as priceLookup } from './prices.mjs';
 
 const H_KEYS = new Set(['recipes', 'menu', 'pantry', 'shop', 'ny', 'nutdata']);
@@ -151,8 +151,8 @@ export function createApp({ dataDir, secret, webDir = '', publicUrl = '', push =
   const track = (p) => { pending.add(p); p.finally(() => pending.delete(p)); };
   function afterPut(u, key, oldValue, newValue) {
     if (!push || !push.enabled) return;
-    let ev; try { ev = diffEvent(key, oldValue, newValue); } catch { return; }
-    if (ev) track(sendToPartner(u, ev).catch((e) => console.error('push:', e.message)));
+    let evs = []; try { evs = diffEvents(key, oldValue, newValue); } catch { return; }
+    for (const ev of evs) track(sendToPartner(u, ev).catch((e) => console.error('push:', e.message)));
   }
   async function sendToPartner(u, ev) {
     for (const m of members(u.household_id)) {

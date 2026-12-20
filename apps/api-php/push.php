@@ -9,9 +9,11 @@ function push_unesc($t) { return html_entity_decode((string) $t, ENT_QUOTES | EN
 function push_cut($s, $n) { return function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n); }
 
 /* ───── что изменилось в данных пары ───── */
-// Возвращает ['type'=>..., 'names'=>[...], 'uid'=>...] или null. Первая запись раздела ($old === null) не считается.
-function push_diff_event($key, $old, $new) {
-    if ($old === null || $new === null) return null;
+// Возвращает список событий [['type'=>..., 'names'=>[...], 'uid'=>...], ...] (пустой, если новостей нет).
+// Первая запись раздела ($old === null) не считается. Новогоднее блюдо — обычный рецепт с флагом ny:
+// «новое» значит появился рецепт с ny или у существующего рецепта включили ny. Перенесённые (mig) и базовые (b) не считаются.
+function push_diff_events($key, $old, $new) {
+    if ($old === null || $new === null) return [];
     if ($key === 'shop') {
         $had = [];
         foreach (is_array($old) ? $old : [] as $x) if (is_array($x) && isset($x['k']) && is_string($x['k'])) $had[$x['k']] = 1;
@@ -21,36 +23,29 @@ function push_diff_event($key, $old, $new) {
             $n = push_unesc($x['k']);
             if ($n !== '' && !in_array($n, $names, true)) $names[] = $n;
         }
-        return $names ? ['type' => 'shop', 'names' => $names] : null;
+        return $names ? [['type' => 'shop', 'names' => $names]] : [];
     }
     if ($key === 'recipes') {
-        $hadUid = []; $hadT = [];
+        $byUid = []; $hadT = [];
         foreach (is_array($old) ? $old : [] as $r) {
             if (!is_array($r)) continue;
-            if (!empty($r['uid'])) $hadUid[$r['uid']] = 1;
+            if (!empty($r['uid'])) $byUid[$r['uid']] = $r;
             if (!empty($r['t']) && is_string($r['t'])) $hadT[$r['t']] = 1;
         }
-        $names = []; $uid = null;
+        $plain = []; $ny = [];
         foreach (is_array($new) ? $new : [] as $r) {
-            if (!is_array($r) || !empty($r['b']) || empty($r['uid']) || !isset($r['t']) || !is_string($r['t'])) continue;
-            if (isset($hadUid[$r['uid']]) || isset($hadT[$r['t']])) continue;
-            $names[] = push_unesc($r['t']);
-            if ($uid === null) $uid = $r['uid'];
+            if (!is_array($r) || !empty($r['b']) || !empty($r['mig']) || empty($r['uid']) || !isset($r['t']) || !is_string($r['t'])) continue;
+            if (isset($byUid[$r['uid']])) $fresh = !empty($r['ny']) && empty($byUid[$r['uid']]['ny']);
+            else $fresh = !isset($hadT[$r['t']]);
+            if ($fresh) { if (!empty($r['ny'])) $ny[] = $r; else $plain[] = $r; }
         }
-        return $names ? ['type' => 'recipe', 'names' => $names, 'uid' => $uid] : null;
+        $ev = [];
+        $names = function ($list) { return array_map(function ($r) { return push_unesc($r['t']); }, $list); };
+        if ($plain) $ev[] = ['type' => 'recipe', 'names' => $names($plain), 'uid' => $plain[0]['uid']];
+        if ($ny) $ev[] = ['type' => 'ny', 'names' => $names($ny), 'uid' => $ny[0]['uid']];
+        return $ev;
     }
-    if ($key === 'ny') {
-        $had = [];
-        foreach (is_array($old['items'] ?? null) ? $old['items'] : [] as $i) if (is_array($i) && isset($i['id'])) $had[$i['id']] = 1;
-        $names = [];
-        foreach (is_array($new['items'] ?? null) ? $new['items'] : [] as $i) {
-            if (!is_array($i) || (isset($i['id']) && isset($had[$i['id']]))) continue;
-            $n = push_unesc($i['t'] ?? ($i['r'] ?? ''));
-            if ($n !== '') $names[] = $n;
-        }
-        return $names ? ['type' => 'ny', 'names' => $names] : null;
-    }
-    return null;
+    return [];
 }
 
 /* ───── текст уведомления ───── */
@@ -142,9 +137,8 @@ $PUSH_Q = [];
 function push_after_put($u, $key, $old, $new) {
     global $PUSH_Q;
     if (!push_enabled()) return;
-    $ev = push_diff_event($key, $old, $new);
-    if (!$ev) return;
-    $PUSH_Q[] = [$u, $ev];
+    foreach (push_diff_events($key, $old, $new) as $ev) $PUSH_Q[] = [$u, $ev];
+    if (!$PUSH_Q) return;
     static $reg = false;
     if (!$reg) { $reg = true; register_shutdown_function('push_flush'); }
 }

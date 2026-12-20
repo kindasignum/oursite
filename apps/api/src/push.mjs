@@ -12,26 +12,32 @@ export const unesc = (t) => String(t ?? '').replace(/&(?:#(\d+)|(amp|lt|gt|quot|
 const uniq = (a) => [...new Set(a)];
 
 /* ───── что изменилось в данных пары ───── */
-// Возвращает { type, names, uid? } или null. Первая запись раздела (oldV == null) не считается: это заливка начальных данных.
-export function diffEvent(key, oldV, newV) {
-  if (oldV == null || newV == null) return null;
+// Возвращает список событий [{ type, names, uid? }] (пустой, если новостей нет). Первая запись раздела (oldV == null) не считается.
+// Новогоднее блюдо — обычный рецепт с флагом ny: «новое» значит появился рецепт с ny или у существующего рецепта включили ny.
+// Рецепты, перенесённые из старого раздела (флаг mig), и базовые рецепты не считаются.
+export function diffEvents(key, oldV, newV) {
+  if (oldV == null || newV == null) return [];
   if (key === 'shop') {
     const had = new Set((Array.isArray(oldV) ? oldV : []).map((x) => x && x.k));
     const names = uniq((Array.isArray(newV) ? newV : []).filter((x) => x && typeof x.k === 'string' && !had.has(x.k)).map((x) => unesc(x.k)).filter(Boolean));
-    return names.length ? { type: 'shop', names } : null;
+    return names.length ? [{ type: 'shop', names }] : [];
   }
   if (key === 'recipes') {
     const o = Array.isArray(oldV) ? oldV : [];
-    const hadUid = new Set(o.map((r) => r && r.uid).filter(Boolean)), hadT = new Set(o.map((r) => r && r.t).filter(Boolean));
-    const fresh = (Array.isArray(newV) ? newV : []).filter((r) => r && !r.b && r.uid && typeof r.t === 'string' && !hadUid.has(r.uid) && !hadT.has(r.t));
-    return fresh.length ? { type: 'recipe', names: fresh.map((r) => unesc(r.t)), uid: fresh[0].uid } : null;
+    const byUid = new Map(o.filter((r) => r && r.uid).map((r) => [r.uid, r])), hadT = new Set(o.map((r) => r && r.t).filter(Boolean));
+    const plain = [], ny = [];
+    for (const r of Array.isArray(newV) ? newV : []) {
+      if (!r || r.b || r.mig || !r.uid || typeof r.t !== 'string') continue;
+      const was = byUid.get(r.uid);
+      const fresh = was ? !!r.ny && !was.ny : !hadT.has(r.t);
+      if (fresh) (r.ny ? ny : plain).push(r);
+    }
+    const ev = [];
+    if (plain.length) ev.push({ type: 'recipe', names: plain.map((r) => unesc(r.t)), uid: plain[0].uid });
+    if (ny.length) ev.push({ type: 'ny', names: ny.map((r) => unesc(r.t)), uid: ny[0].uid });
+    return ev;
   }
-  if (key === 'ny') {
-    const had = new Set(((oldV && oldV.items) || []).map((i) => i && i.id));
-    const fresh = ((newV && newV.items) || []).filter((i) => i && !had.has(i.id)).map((i) => unesc(i.t || i.r || '')).filter(Boolean);
-    return fresh.length ? { type: 'ny', names: fresh } : null;
-  }
-  return null;
+  return [];
 }
 
 /* ───── текст уведомления ───── */
