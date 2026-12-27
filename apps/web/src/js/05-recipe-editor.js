@@ -9,7 +9,7 @@ $('aS').oninput=prev;
 $('aImgB').onclick=function(){$('aImgF').click()};
 $('aImgF').onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,800/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  aImgs.push(c.toDataURL(/png|webp|gif|svg/.test(f.type)?'image/png':'image/jpeg',.8));var t=$('aS'),p=t.selectionStart;t.value=t.value.slice(0,p)+'\n[img='+(aImgs.length-1)+']\n'+t.value.slice(p);prev()};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''};
-var IN={apple:'Яблоко',bread:'Хлеб',carrot:'Морковь',cake:'Торт',cookie:'Печенье',soup:'Суп',chicken:'Курица',salad:'Салат',steak:'Мясо',rice:'Рис',fish:'Рыба',pasta:'Паста'},aIv='apple',aXv='Плита',aDv=1,aImgs=[],aRows=[{k:'',q:''}];
+var IN={apple:'Яблоко',bread:'Хлеб',carrot:'Морковь',cake:'Торт',cookie:'Печенье',soup:'Суп',chicken:'Курица',salad:'Салат',steak:'Мясо',rice:'Рис',fish:'Рыба',pasta:'Паста',drink:'Напиток',bag:'Покупное'},aIv='apple',aXv='Плита',aDv=1,aImgs=[],aRows=[{k:'',q:''}];
 function closeDD(){document.querySelectorAll('.ddl').forEach(function(l){l.hidden=true;l.classList.remove('up')});document.querySelectorAll('.dd-up').forEach(function(e){e.classList.remove('dd-up')})}
 function ddLift(h){for(var e=h.parentElement;e;e=e.parentElement)if(e.classList.contains('px'))e.classList.add('dd-up')}
 document.addEventListener('click',closeDD);
@@ -30,14 +30,15 @@ function askNew(cb,v){nmCb=cb;$('nmI').value=v||'';$('nmE').textContent='';$('nm
 $('nmNo').onclick=function(){$('nm').hidden=true};
 $('nmI').onkeydown=function(e){if(e.key==='Enter')$('nmOk').click()};
 $('nmOk').onclick=function(){var k=esc($('nmI').value.trim().toLowerCase());if(!k){$('nmE').textContent='Введите название.';return}
- if(!CAT[k]){CAT[k]=1;ING.push(k);ING.sort(function(a,b){return a.localeCompare(b,'ru')})}$('nm').hidden=true;nmCb(k)};
+ regProduct(k);$('nm').hidden=true;nmCb(k)};
 function renderRows(){var h=$('aR');h.innerHTML='';aRows.forEach(function(r,i){var d=document.createElement('div');d.className='row ing';
  d.innerHTML='<div class="g"></div><input class="q" placeholder="Кол-во: 2 ст. л., на глаз"><button type="button" class="btn b-r rm" aria-label="Убрать">✕</button>';
  var q=d.querySelector('.q');q.value=r.q;q.oninput=function(){r.q=q.value};
- var dd=mkDD(d.firstChild,{items:function(){return ING.map(function(k){return{v:k,l:k}})},val:function(){return r.k},set:function(v){r.k=v},search:1,ph:'Выберите продукт',pin:{l:'Новый продукт',fn:function(v){askNew(function(k){r.k=k;dd.refresh()},v)}}});
+ var dd=mkDD(d.firstChild,{items:function(){ingSync();return ING.map(function(k){return{v:k,l:k}})},val:function(){return r.k},set:function(v){r.k=v},search:1,ph:'Выберите продукт',pin:{l:'Новый продукт',fn:function(v){askNew(function(k){r.k=k;dd.refresh()},v)}}});
  d.querySelector('.rm').onclick=function(){aRows.splice(i,1);if(!aRows.length)aRows.push({k:'',q:''});renderRows()};h.appendChild(d)})}
 $('aRadd').onclick=function(){aRows.push({k:'',q:''});renderRows()};
-function initG(){chips($('aG'),TG,tog(aG),function(t){return has(aG,t)},initG)}
+function syncKind(){var b=has(aG,'Купить и подать');$('aXd').parentNode.hidden=b;$('aDd').parentNode.hidden=b;$('aM').parentNode.hidden=b;if(b){aXv='Без готовки';aDv=1;ddAll()}$('aIngH').textContent=b?'Что купить':'Ингредиенты'}
+function initG(){chips($('aG'),TG,tog(aG),function(t){return has(aG,t)},initG);syncKind()}
 function initAdd(){initG();renderRows();prev()}
 var cr={im:null,z:1,x:0,y:0,W:320,H:240,k:1.5,done:null},aPic='',drag=null;
 function cb(){return Math.max(cr.W/cr.im.width,cr.H/cr.im.height)*cr.z}

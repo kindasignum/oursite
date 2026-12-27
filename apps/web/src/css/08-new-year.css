@@ -28,7 +28,7 @@
 
 /* ── страница «Новый год»: ночное небо, снег (холст #nySnow), гирлянды ── */
 main[data-v="ny"]{position:relative;background:radial-gradient(120% 60% at 50% 0,#1d4a3f 0,#0f2b27 55%,#0a1c1c 100%) fixed;color:#e8f2ec}
-main[data-v="ny"]>*{position:relative;z-index:1}
+main[data-v="ny"]>#v-ny{position:relative;z-index:1}
 #nySnow{position:fixed;top:0;z-index:0;pointer-events:none}
 #nySnow[hidden]{display:none}
 #v-ny{max-width:1240px}

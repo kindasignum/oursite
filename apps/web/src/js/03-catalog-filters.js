@@ -5,6 +5,7 @@ function tog(a){return function(v){var k=a.indexOf(v);k<0?a.push(v):a.splice(k,1
 function chips(el,items,fn,isOn,re){el.innerHTML='';items.forEach(function(it){var b=document.createElement('button');b.className='btn'+(isOn(it)?' on':'');b.textContent=Array.isArray(it)?it[0]:it;b.onclick=function(){fn(it);(re||draw)()};el.appendChild(b)})}
 function draw(){
  if(typeof nyMigrate==='function')nyMigrate();
+ ingSync();
  chips($('tags'),TG,tog(st.tags),function(t){return has(st.tags,t)});
  chips($('methods'),MT,tog(st.methods),function(t){return has(st.methods,t)});
  chips($('times'),TM,function(t){st.max=t[1]},function(t){return st.max===t[1]});
@@ -29,7 +30,7 @@ function draw(){
  L.forEach(function(o){var r=o.r,s=hv?(o.miss.length?'<div class="st">Есть '+o.got+' из '+r.n.length+'. Нет: '+o.miss.join(', ')+'</div>':'<div class="st ok">Можно готовить сейчас</div>'):'';g.appendChild(mkCard(r,s))})}
 /* карточка рецепта: s — строка «чего не хватает», re — что перерисовать после «в избранное» */
 function mkCard(r,s,re){var c=document.createElement('article');c.className='card'+(r.ny?' ny':'');
-  c.innerHTML='<div class="tile'+(r.pic?' pic':'')+'">'+(r.pic?'<img src="'+r.pic+'" alt="">':icon(r.i,56))+rateHTML(r)+'<button class="btn fav'+(r.f?' on':'')+'" aria-label="В избранное">'+(r.f?'♥':'♡')+'</button></div><h2>'+r.t+'</h2><div class="tags">'+(r.ny?'<span class="tag nyTag">Новый год</span>':'')+'<span class="tag">'+r.x+'</span>'+r.g.map(function(t){return'<span class="tag">'+t+'</span>'}).join('')+'</div>'+(s||'')+'<div class="meta"><span>'+r.m+' мин</span><span>'+bolts(r.d)+'</span><span>'+(r.b?'':r.a)+'</span></div>';
+  c.innerHTML='<div class="tile'+(r.pic?' pic':'')+'">'+(r.pic?'<img src="'+r.pic+'" alt="">':icon(r.i,56))+rateHTML(r)+'<button class="btn fav'+(r.f?' on':'')+'" aria-label="В избранное">'+(r.f?'♥':'♡')+'</button></div><h2>'+r.t+'</h2><div class="tags">'+(r.ny?'<span class="tag nyTag">Новый год</span>':'')+(isBuy(r)?'':'<span class="tag">'+r.x+'</span>')+r.g.map(function(t){return'<span class="tag">'+t+'</span>'}).join('')+'</div>'+(s||'')+'<div class="meta"><span>'+mins(r)+'</span><span>'+(isBuy(r)?'':bolts(r.d))+'</span><span>'+(r.b?'':r.a)+'</span></div>';
   c.querySelector('.fav').onclick=function(e){e.stopPropagation();r.f=r.f?0:1;(re||draw)()};c.onclick=function(){openR(r)};return c}
 function renderToday(){var t=$('today');if(!t||typeof MENU==='undefined'||typeof SHOP==='undefined'||typeof WD==='undefined')return;
  var d=new Date(),k=iso(d),h='<section class="px pad"><h2>Сегодня</h2><p class="hint" style="margin:2px 0 12px">'+WD[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()]+'</p>';

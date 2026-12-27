@@ -7,9 +7,7 @@ function rByT(t){return R.filter(function(r){return r.t===t})[0]}
 function selOpts(a,v){return a.map(function(x){return'<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('')}
 function ru(a,b){return a.localeCompare(b,'ru')}
 function mq(q,m){q=unesc(q);var p=pq(q);if(!p||m===1)return q;return+(p.n*m).toFixed(2)+(p.u?' '+p.u:'')}
-function agg(L){var o={},ks=[];L.forEach(function(x){var a=o[x.k];if(!a){a=o[x.k]={s:{},raw:[]};ks.push(x.k)}var p=pq(unesc(x.q));if(!p){a.raw.push(unesc(x.q));return}
- var u=UF[p.u],key=u?u[0]:p.u,f=u?u[1]:1;a.s[key]=(a.s[key]||0)+p.n*f*x.mul});
- return ks.map(function(k){var a=o[k],t=[];Object.keys(a.s).forEach(function(u){var v=a.s[u];t.push(u==='m'?(v>=1000?+(v/1000).toFixed(2)+' кг':n0(v)+' г'):u==='v'?(v>=1000?+(v/1000).toFixed(2)+' л':n0(v)+' мл'):u==='c'?+v.toFixed(2)+' шт':+v.toFixed(2)+' '+u)});return{k:k,q:t.concat(a.raw).join(' + ')}})}
+/* agg(): сложение количеств по продуктам теперь в 08c-shopping-need.js */
 
 /* ───── Новый год ─────
    Новогоднее блюдо — обычный рецепт с флагом ny. Добавляется той же формой, лежит в общей книге рецептов
@@ -54,7 +52,7 @@ function renderNY(){nyMigrate();var p=$('v-ny'),L=nyList().sort(function(a,b){re
  p.querySelectorAll('[data-c]').forEach(function(c){c.onchange=function(){var k=A[+c.dataset.c].k;if(c.checked)NY.chk[k]=1;else delete NY.chk[k];nySave();renderNY()}});
  $('nyHome').onclick=function(){A.forEach(function(a){if(PAN.some(function(x){return x.k===a.k}))NY.chk[a.k]=1});nySave();renderNY()};
  $('nyRst').onclick=function(){NY.chk={};nySave();renderNY()};
- $('nyShop').onclick=function(){var n=0;A.forEach(function(a){if(!NY.chk[a.k]&&!SHOP.some(function(x){return x.k===a.k&&!x.done})){SHOP.push({k:a.k,q:a.q,done:0,src:'Новый год'});n++}});toast(n?'В список покупок добавлено: '+n:'Нечего добавлять: всё готово или уже в списке')};
+ $('nyShop').onclick=function(){var rows=[];L.forEach(function(r){var m=NY.mul[r.uid]||1;r.n.forEach(function(x){if(!NY.chk[x.k])rows.push({k:x.k,q:x.q,mul:m})})});var q=shopAdd(rows,'Новый год'),n=q.added+q.upd;toast(n?'В список покупок добавлено: '+n+(q.skipped?'. Уже есть дома: '+q.skipped:''):'Нечего добавлять: всё готово или уже есть дома')};
  $('nyEnd').onclick=function(){ask('Закончить праздник?','Отметки чек-листа и порции будут сброшены, раздел скроется до следующего сезона. Новогодние рецепты останутся в книге рецептов.','Закончить',function(){NY.chk={};NY.mul={};NY.open={};NY.items=[];NY.gone={};NY.off=season();nySave();show('cat')})};
  if(window.nyScene)nyScene.garland($('nyGl'))}
 

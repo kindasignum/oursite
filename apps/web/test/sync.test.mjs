@@ -21,7 +21,8 @@ function client() {
   const c = vm.createContext({ console, fetch, setTimeout, setInterval, clearInterval });
   vm.runInContext(`var window=globalThis;window.APP_CONFIG={API_BASE_URL:'${base}'};window.__BE_TEST__=1;
    var R=[{t:'База',b:1,a:'База',n:[],x:'Плита',g:[],m:1,d:1,i:'cake'},{t:'Демо',a:'Леша',n:[],x:'Плита',g:[],m:1,d:1,i:'apple'}],MENU=[],PAN=[{k:'демо',q:'1'}],SHOP=[],mid=0,PG='f',view='cat',ND={},PC={};
-   var NY={id:0,off:'',chk:{},items:[],open:{}},NU={pr:[{s:'m'},{s:'f'}],di:{},ck:{},sv:{},nd:{},pc:{}},me={name:'',email:'',code:'',partner:'',g:'m'};
+   var CP=[];function regProduct(k){if(CP.indexOf(k)<0)CP.push(k)}
+   var NY={id:0,off:'',chk:{},mul:{},gone:{},items:[],open:{}},NU={pr:[{s:'m'},{s:'f'}],di:{},ck:{},sv:{},nd:{},pc:{}},me={name:'',email:'',code:'',partner:'',g:'m'};
    function esc(t){return t.replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
    function unesc(t){return t.replace(/&#(\\d+);/g,function(m,n){return String.fromCharCode(+n)})}
    function $(){return{hidden:false,style:{},textContent:''}}
@@ -50,7 +51,9 @@ test('двое синхронизируют рецепты, меню, оценк
   assert.match(A.run('R[1].pic'), /^http:\/\/127\.0\.0\.1:\d+\/api\/v1\/media\/[0-9a-f]{32}\.png$/);
   assert.equal((await fetch(A.run('R[1].pic'))).status, 200);
 
+  A.run(`regProduct('голубика')`); await A.run('bePush()');
   await B.login('b@x.ru', 'Арина', ra.household.code);
+  assert.deepEqual(JSON.parse(B.run('JSON.stringify(CP)')), ['голубика'], 'свои продукты пары доходят до партнёра');
   assert.equal(B.run('R.length'), 2); assert.equal(B.run('R[1].t'), 'Пирог');
   assert.equal(B.run('MENU[0].who'), 'p', 'запись Леши у Арины помечена как «партнёр»');
   assert.equal(B.run('MENU[0].r.t'), 'Пирог');
